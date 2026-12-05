@@ -1,0 +1,1446 @@
+{
+ "players": [
+  {
+   "id": "mxaf9xh96sejzv",
+   "existing": true,
+   "excel": "Lollo",
+   "nickname": "Lollo"
+  },
+  {
+   "id": "mxafa7rphhq8gn",
+   "existing": true,
+   "excel": "NicoCaccia",
+   "nickname": "NicoCaccia"
+  },
+  {
+   "id": "mxafab1pzpc6k9",
+   "existing": true,
+   "excel": "Tommy",
+   "nickname": "Tommy"
+  },
+  {
+   "id": "mxafaf5xaiql7h",
+   "existing": true,
+   "excel": "Ferio",
+   "nickname": "Ferio"
+  },
+  {
+   "id": "mxafaiutsdejgb",
+   "existing": true,
+   "excel": "AleDagna",
+   "nickname": "AleDagna"
+  },
+  {
+   "id": "mxafanr1563d64",
+   "existing": true,
+   "excel": "FedeDagna",
+   "nickname": "FedeDagna"
+  },
+  {
+   "id": "mxafawtx4qtrwc",
+   "existing": true,
+   "excel": "DavideDebe",
+   "nickname": "DavideDebe"
+  },
+  {
+   "id": "mxafb2a57begy4",
+   "existing": true,
+   "excel": "Desa",
+   "nickname": "Desa"
+  },
+  {
+   "id": "mxafc7jpdezs97",
+   "existing": true,
+   "excel": "NicoCrespi",
+   "nickname": "NicoCrespi"
+  },
+  {
+   "id": "mxafck45xwom1v",
+   "existing": true,
+   "excel": "Fili",
+   "nickname": "Fili"
+  },
+  {
+   "id": "h-luke",
+   "existing": false,
+   "excel": "Luke",
+   "name": "Luke",
+   "nickname": "",
+   "role": "CEN",
+   "number": "",
+   "foot": "Destro",
+   "photo": "",
+   "bio": ""
+  },
+  {
+   "id": "h-brugno",
+   "existing": false,
+   "excel": "Brugno",
+   "name": "Brugno",
+   "nickname": "",
+   "role": "CEN",
+   "number": "",
+   "foot": "Destro",
+   "photo": "",
+   "bio": ""
+  },
+  {
+   "id": "h-fedebanfi",
+   "existing": false,
+   "excel": "FedeBanfi",
+   "name": "FedeBanfi",
+   "nickname": "",
+   "role": "CEN",
+   "number": "",
+   "foot": "Destro",
+   "photo": "",
+   "bio": ""
+  },
+  {
+   "id": "h-ferra",
+   "existing": false,
+   "excel": "Ferra",
+   "name": "Ferra",
+   "nickname": "",
+   "role": "CEN",
+   "number": "",
+   "foot": "Destro",
+   "photo": "",
+   "bio": ""
+  },
+  {
+   "id": "h-danzo",
+   "existing": false,
+   "excel": "Danzo",
+   "name": "Danzo",
+   "nickname": "",
+   "role": "CEN",
+   "number": "",
+   "foot": "Destro",
+   "photo": "",
+   "bio": ""
+  },
+  {
+   "id": "h-pietro",
+   "existing": false,
+   "excel": "Pietro",
+   "name": "Pietro",
+   "nickname": "",
+   "role": "CEN",
+   "number": "",
+   "foot": "Destro",
+   "photo": "",
+   "bio": ""
+  },
+  {
+   "id": "h-erroz",
+   "existing": false,
+   "excel": "Erroz",
+   "name": "Erroz",
+   "nickname": "",
+   "role": "CEN",
+   "number": "",
+   "foot": "Destro",
+   "photo": "",
+   "bio": ""
+  },
+  {
+   "id": "h-finca",
+   "existing": false,
+   "excel": "Finca",
+   "name": "Finca",
+   "nickname": "",
+   "role": "CEN",
+   "number": "",
+   "foot": "Destro",
+   "photo": "",
+   "bio": ""
+  },
+  {
+   "id": "h-ghiro",
+   "existing": false,
+   "excel": "Ghiro",
+   "name": "Ghiro",
+   "nickname": "",
+   "role": "CEN",
+   "number": "",
+   "foot": "Destro",
+   "photo": "",
+   "bio": ""
+  },
+  {
+   "id": "h-davidemao",
+   "existing": false,
+   "excel": "Davide Mao",
+   "name": "Davide Mao",
+   "nickname": "",
+   "role": "CEN",
+   "number": "",
+   "foot": "Destro",
+   "photo": "",
+   "bio": ""
+  },
+  {
+   "id": "h-matte",
+   "existing": false,
+   "excel": "Matte",
+   "name": "Matte",
+   "nickname": "",
+   "role": "CEN",
+   "number": "",
+   "foot": "Destro",
+   "photo": "",
+   "bio": ""
+  },
+  {
+   "id": "h-rusco",
+   "existing": false,
+   "excel": "Rusco",
+   "name": "Rusco",
+   "nickname": "",
+   "role": "CEN",
+   "number": "",
+   "foot": "Destro",
+   "photo": "",
+   "bio": ""
+  },
+  {
+   "id": "h-samu",
+   "existing": false,
+   "excel": "Samu",
+   "name": "Samu",
+   "nickname": "",
+   "role": "CEN",
+   "number": "",
+   "foot": "Destro",
+   "photo": "",
+   "bio": ""
+  }
+ ],
+ "matches": [
+  {
+   "id": "hist-2026-09-03",
+   "date": "2026-09-03",
+   "time": "",
+   "place": "",
+   "title": "",
+   "teams": [
+    {
+     "name": "Bianchi",
+     "color": "#ffffff",
+     "players": [
+      "h-luke",
+      "mxaf9xh96sejzv",
+      "mxafaf5xaiql7h",
+      "mxafck45xwom1v",
+      "h-brugno",
+      "h-fedebanfi"
+     ]
+    },
+    {
+     "name": "Neri",
+     "color": "#121212",
+     "players": [
+      "h-ferra",
+      "h-danzo",
+      "mxafab1pzpc6k9",
+      "mxafanr1563d64",
+      "h-pietro",
+      "h-erroz"
+     ]
+    }
+   ],
+   "stats": {
+    "h-luke": {
+     "goals": 3,
+     "ownGoals": 0
+    },
+    "mxaf9xh96sejzv": {
+     "goals": 3,
+     "ownGoals": 0
+    },
+    "mxafaf5xaiql7h": {
+     "goals": 0,
+     "ownGoals": 0
+    },
+    "mxafck45xwom1v": {
+     "goals": 3,
+     "ownGoals": 0
+    },
+    "h-brugno": {
+     "goals": 0,
+     "ownGoals": 0
+    },
+    "h-fedebanfi": {
+     "goals": 0,
+     "ownGoals": 0
+    },
+    "h-ferra": {
+     "goals": 2,
+     "ownGoals": 0
+    },
+    "h-danzo": {
+     "goals": 3,
+     "ownGoals": 0
+    },
+    "mxafab1pzpc6k9": {
+     "goals": 1,
+     "ownGoals": 0
+    },
+    "mxafanr1563d64": {
+     "goals": 1,
+     "ownGoals": 0
+    },
+    "h-pietro": {
+     "goals": 0,
+     "ownGoals": 0
+    },
+    "h-erroz": {
+     "goals": 0,
+     "ownGoals": 0
+    }
+   },
+   "score": null,
+   "extra": [],
+   "notes": "Partita importata dallo storico Excel.",
+   "status": "closed",
+   "imported": true,
+   "avgs": {
+    "h-luke": 8.4,
+    "mxaf9xh96sejzv": 9.0,
+    "mxafaf5xaiql7h": 8.25,
+    "mxafck45xwom1v": 8.33,
+    "h-brugno": 7.44,
+    "h-fedebanfi": 7.72,
+    "h-ferra": 7.69,
+    "h-danzo": 8.28,
+    "mxafab1pzpc6k9": 7.69,
+    "mxafanr1563d64": 8.06,
+    "h-pietro": 7.61,
+    "h-erroz": 6.78
+   },
+   "mvp": "mxaf9xh96sejzv",
+   "createdAt": 0
+  },
+  {
+   "id": "hist-2026-09-08",
+   "date": "2026-09-08",
+   "time": "",
+   "place": "",
+   "title": "",
+   "teams": [
+    {
+     "name": "Bianchi",
+     "color": "#ffffff",
+     "players": [
+      "mxafb2a57begy4",
+      "mxafck45xwom1v",
+      "mxafaf5xaiql7h",
+      "mxafa7rphhq8gn",
+      "mxafawtx4qtrwc"
+     ]
+    },
+    {
+     "name": "Neri",
+     "color": "#121212",
+     "players": [
+      "mxaf9xh96sejzv",
+      "h-danzo",
+      "mxafanr1563d64",
+      "h-pietro",
+      "h-erroz"
+     ]
+    }
+   ],
+   "stats": {
+    "mxafb2a57begy4": {
+     "goals": 0,
+     "ownGoals": 0
+    },
+    "mxafck45xwom1v": {
+     "goals": 2,
+     "ownGoals": 0
+    },
+    "mxafaf5xaiql7h": {
+     "goals": 1,
+     "ownGoals": 1
+    },
+    "mxafa7rphhq8gn": {
+     "goals": 0,
+     "ownGoals": 0
+    },
+    "mxafawtx4qtrwc": {
+     "goals": 3,
+     "ownGoals": 0
+    },
+    "mxaf9xh96sejzv": {
+     "goals": 4,
+     "ownGoals": 0
+    },
+    "h-danzo": {
+     "goals": 1,
+     "ownGoals": 0
+    },
+    "mxafanr1563d64": {
+     "goals": 1,
+     "ownGoals": 0
+    },
+    "h-pietro": {
+     "goals": 1,
+     "ownGoals": 0
+    },
+    "h-erroz": {
+     "goals": 0,
+     "ownGoals": 0
+    }
+   },
+   "score": null,
+   "extra": [],
+   "notes": "Partita importata dallo storico Excel.",
+   "status": "closed",
+   "imported": true,
+   "avgs": {
+    "mxafb2a57begy4": 6.29,
+    "mxafck45xwom1v": 7.86,
+    "mxafaf5xaiql7h": 7.79,
+    "mxafa7rphhq8gn": 6.86,
+    "mxafawtx4qtrwc": 8.36,
+    "mxaf9xh96sejzv": 8.71,
+    "h-danzo": 8.0,
+    "mxafanr1563d64": 7.86,
+    "h-pietro": 7.79,
+    "h-erroz": 7.21
+   },
+   "mvp": "mxaf9xh96sejzv",
+   "createdAt": 0
+  },
+  {
+   "id": "hist-2026-09-16",
+   "date": "2026-09-16",
+   "time": "",
+   "place": "",
+   "title": "",
+   "teams": [
+    {
+     "name": "Bianchi",
+     "color": "#ffffff",
+     "players": [
+      "mxafb2a57begy4",
+      "mxafck45xwom1v",
+      "mxafaf5xaiql7h",
+      "mxafc7jpdezs97",
+      "h-luke",
+      "mxaf9xh96sejzv",
+      "h-brugno"
+     ]
+    },
+    {
+     "name": "Neri",
+     "color": "#121212",
+     "players": [
+      "h-finca",
+      "h-danzo",
+      "mxafanr1563d64",
+      "h-pietro",
+      "h-erroz",
+      "mxafaiutsdejgb",
+      "h-ferra"
+     ]
+    }
+   ],
+   "stats": {
+    "mxafb2a57begy4": {
+     "goals": 1,
+     "ownGoals": 0
+    },
+    "mxafck45xwom1v": {
+     "goals": 2,
+     "ownGoals": 0
+    },
+    "mxafaf5xaiql7h": {
+     "goals": 0,
+     "ownGoals": 0
+    },
+    "mxafc7jpdezs97": {
+     "goals": 3,
+     "ownGoals": 0
+    },
+    "h-luke": {
+     "goals": 0,
+     "ownGoals": 0
+    },
+    "mxaf9xh96sejzv": {
+     "goals": 1,
+     "ownGoals": 0
+    },
+    "h-brugno": {
+     "goals": 0,
+     "ownGoals": 0
+    },
+    "h-finca": {
+     "goals": 1,
+     "ownGoals": 0
+    },
+    "h-danzo": {
+     "goals": 2,
+     "ownGoals": 0
+    },
+    "mxafanr1563d64": {
+     "goals": 1,
+     "ownGoals": 0
+    },
+    "h-pietro": {
+     "goals": 1,
+     "ownGoals": 0
+    },
+    "h-erroz": {
+     "goals": 0,
+     "ownGoals": 0
+    },
+    "mxafaiutsdejgb": {
+     "goals": 1,
+     "ownGoals": 0
+    },
+    "h-ferra": {
+     "goals": 1,
+     "ownGoals": 0
+    }
+   },
+   "score": null,
+   "extra": [],
+   "notes": "Partita importata dallo storico Excel.",
+   "status": "closed",
+   "imported": true,
+   "avgs": {
+    "mxafb2a57begy4": 7.0,
+    "mxafck45xwom1v": 7.77,
+    "mxafaf5xaiql7h": 7.41,
+    "mxafc7jpdezs97": 9.0,
+    "h-luke": 7.23,
+    "mxaf9xh96sejzv": 7.41,
+    "h-brugno": 7.36,
+    "h-finca": 7.65,
+    "h-danzo": 8.05,
+    "mxafanr1563d64": 7.7,
+    "h-pietro": 7.45,
+    "h-erroz": 7.15,
+    "mxafaiutsdejgb": 8.05,
+    "h-ferra": 7.4
+   },
+   "mvp": "mxafc7jpdezs97",
+   "createdAt": 0
+  },
+  {
+   "id": "hist-2026-09-23",
+   "date": "2026-09-23",
+   "time": "",
+   "place": "",
+   "title": "",
+   "teams": [
+    {
+     "name": "Bianchi",
+     "color": "#ffffff",
+     "players": [
+      "mxafb2a57begy4",
+      "mxafanr1563d64",
+      "mxafc7jpdezs97",
+      "mxafa7rphhq8gn",
+      "mxaf9xh96sejzv",
+      "mxafab1pzpc6k9"
+     ]
+    },
+    {
+     "name": "Neri",
+     "color": "#121212",
+     "players": [
+      "h-finca",
+      "h-danzo",
+      "mxafaf5xaiql7h",
+      "h-erroz",
+      "mxafaiutsdejgb",
+      "h-ferra"
+     ]
+    }
+   ],
+   "stats": {
+    "mxafb2a57begy4": {
+     "goals": 0,
+     "ownGoals": 0
+    },
+    "mxafanr1563d64": {
+     "goals": 0,
+     "ownGoals": 0
+    },
+    "mxafc7jpdezs97": {
+     "goals": 0,
+     "ownGoals": 0
+    },
+    "mxafa7rphhq8gn": {
+     "goals": 0,
+     "ownGoals": 0
+    },
+    "mxaf9xh96sejzv": {
+     "goals": 0,
+     "ownGoals": 0
+    },
+    "mxafab1pzpc6k9": {
+     "goals": 0,
+     "ownGoals": 0
+    },
+    "h-finca": {
+     "goals": 1,
+     "ownGoals": 0
+    },
+    "h-danzo": {
+     "goals": 1,
+     "ownGoals": 0
+    },
+    "mxafaf5xaiql7h": {
+     "goals": 1,
+     "ownGoals": 0
+    },
+    "h-erroz": {
+     "goals": 0,
+     "ownGoals": 0
+    },
+    "mxafaiutsdejgb": {
+     "goals": 1,
+     "ownGoals": 0
+    },
+    "h-ferra": {
+     "goals": 0,
+     "ownGoals": 0
+    }
+   },
+   "score": null,
+   "extra": [],
+   "notes": "Partita importata dallo storico Excel.",
+   "status": "closed",
+   "imported": true,
+   "avgs": {
+    "mxafb2a57begy4": 6.25,
+    "mxafanr1563d64": 6.88,
+    "mxafc7jpdezs97": 6.88,
+    "mxafa7rphhq8gn": 6.5,
+    "mxaf9xh96sejzv": 6.81,
+    "mxafab1pzpc6k9": 7.25,
+    "h-finca": 8.25,
+    "h-danzo": 7.88,
+    "mxafaf5xaiql7h": 8.44,
+    "h-erroz": 7.19,
+    "mxafaiutsdejgb": 8.38,
+    "h-ferra": 7.44
+   },
+   "mvp": "mxafaf5xaiql7h",
+   "createdAt": 0
+  },
+  {
+   "id": "hist-2026-09-29",
+   "date": "2026-09-29",
+   "time": "",
+   "place": "",
+   "title": "",
+   "teams": [
+    {
+     "name": "Bianchi",
+     "color": "#ffffff",
+     "players": [
+      "mxafb2a57begy4",
+      "mxafck45xwom1v",
+      "mxafaf5xaiql7h",
+      "h-ghiro",
+      "h-luke",
+      "mxaf9xh96sejzv",
+      "h-brugno"
+     ]
+    },
+    {
+     "name": "Neri",
+     "color": "#121212",
+     "players": [
+      "h-finca",
+      "h-danzo",
+      "mxafanr1563d64",
+      "mxafc7jpdezs97",
+      "h-erroz",
+      "mxafaiutsdejgb",
+      "h-ferra"
+     ]
+    }
+   ],
+   "stats": {
+    "mxafb2a57begy4": {
+     "goals": 1,
+     "ownGoals": 0
+    },
+    "mxafck45xwom1v": {
+     "goals": 0,
+     "ownGoals": 0
+    },
+    "mxafaf5xaiql7h": {
+     "goals": 0,
+     "ownGoals": 0
+    },
+    "h-ghiro": {
+     "goals": 2,
+     "ownGoals": 0
+    },
+    "h-luke": {
+     "goals": 0,
+     "ownGoals": 0
+    },
+    "mxaf9xh96sejzv": {
+     "goals": 2,
+     "ownGoals": 0
+    },
+    "h-brugno": {
+     "goals": 0,
+     "ownGoals": 0
+    },
+    "h-finca": {
+     "goals": 3,
+     "ownGoals": 0
+    },
+    "h-danzo": {
+     "goals": 3,
+     "ownGoals": 0
+    },
+    "mxafanr1563d64": {
+     "goals": 0,
+     "ownGoals": 0
+    },
+    "mxafc7jpdezs97": {
+     "goals": 1,
+     "ownGoals": 0
+    },
+    "h-erroz": {
+     "goals": 0,
+     "ownGoals": 0
+    },
+    "mxafaiutsdejgb": {
+     "goals": 0,
+     "ownGoals": 0
+    },
+    "h-ferra": {
+     "goals": 1,
+     "ownGoals": 0
+    }
+   },
+   "score": null,
+   "extra": [],
+   "notes": "Partita importata dallo storico Excel.",
+   "status": "closed",
+   "imported": true,
+   "avgs": {
+    "mxafb2a57begy4": 6.64,
+    "mxafck45xwom1v": 6.45,
+    "mxafaf5xaiql7h": 7.14,
+    "h-ghiro": 8.55,
+    "h-luke": 7.04,
+    "mxaf9xh96sejzv": 7.73,
+    "h-brugno": 6.41,
+    "h-finca": 8.73,
+    "h-danzo": 8.59,
+    "mxafanr1563d64": 8.0,
+    "mxafc7jpdezs97": 8.36,
+    "h-erroz": 7.14,
+    "mxafaiutsdejgb": 8.14,
+    "h-ferra": 7.77
+   },
+   "mvp": "h-finca",
+   "createdAt": 0
+  },
+  {
+   "id": "hist-2026-10-04",
+   "date": "2026-10-04",
+   "time": "",
+   "place": "",
+   "title": "",
+   "teams": [
+    {
+     "name": "Bianchi",
+     "color": "#ffffff",
+     "players": [
+      "mxafb2a57begy4",
+      "mxafaf5xaiql7h",
+      "mxafanr1563d64",
+      "mxafa7rphhq8gn",
+      "mxafaiutsdejgb"
+     ]
+    },
+    {
+     "name": "Neri",
+     "color": "#121212",
+     "players": [
+      "mxaf9xh96sejzv",
+      "mxafawtx4qtrwc",
+      "h-pietro",
+      "h-luke",
+      "mxafab1pzpc6k9"
+     ]
+    }
+   ],
+   "stats": {
+    "mxafb2a57begy4": {
+     "goals": 3,
+     "ownGoals": 0
+    },
+    "mxafaf5xaiql7h": {
+     "goals": 2,
+     "ownGoals": 0
+    },
+    "mxafanr1563d64": {
+     "goals": 1,
+     "ownGoals": 0
+    },
+    "mxafa7rphhq8gn": {
+     "goals": 2,
+     "ownGoals": 0
+    },
+    "mxafaiutsdejgb": {
+     "goals": 5,
+     "ownGoals": 0
+    },
+    "mxaf9xh96sejzv": {
+     "goals": 3,
+     "ownGoals": 0
+    },
+    "mxafawtx4qtrwc": {
+     "goals": 1,
+     "ownGoals": 0
+    },
+    "h-pietro": {
+     "goals": 2,
+     "ownGoals": 0
+    },
+    "h-luke": {
+     "goals": 3,
+     "ownGoals": 0
+    },
+    "mxafab1pzpc6k9": {
+     "goals": 0,
+     "ownGoals": 0
+    }
+   },
+   "score": null,
+   "extra": [],
+   "notes": "Partita importata dallo storico Excel.",
+   "status": "closed",
+   "imported": true,
+   "avgs": {
+    "mxafb2a57begy4": 8.21,
+    "mxafaf5xaiql7h": 8.14,
+    "mxafanr1563d64": 7.64,
+    "mxafa7rphhq8gn": 8.07,
+    "mxafaiutsdejgb": 9.14,
+    "mxaf9xh96sejzv": 8.14,
+    "mxafawtx4qtrwc": 7.5,
+    "h-pietro": 7.07,
+    "h-luke": 8.36,
+    "mxafab1pzpc6k9": 7.21
+   },
+   "mvp": "mxafaiutsdejgb",
+   "createdAt": 0
+  },
+  {
+   "id": "hist-2026-10-11",
+   "date": "2026-10-11",
+   "time": "",
+   "place": "",
+   "title": "",
+   "teams": [
+    {
+     "name": "Bianchi",
+     "color": "#ffffff",
+     "players": [
+      "mxaf9xh96sejzv",
+      "mxafaiutsdejgb",
+      "mxafck45xwom1v",
+      "h-ferra",
+      "mxafb2a57begy4"
+     ]
+    },
+    {
+     "name": "Neri",
+     "color": "#121212",
+     "players": [
+      "h-finca",
+      "h-danzo",
+      "mxafaf5xaiql7h",
+      "mxafawtx4qtrwc",
+      "h-fedebanfi"
+     ]
+    }
+   ],
+   "stats": {
+    "mxaf9xh96sejzv": {
+     "goals": 3,
+     "ownGoals": 0
+    },
+    "mxafaiutsdejgb": {
+     "goals": 5,
+     "ownGoals": 0
+    },
+    "mxafck45xwom1v": {
+     "goals": 0,
+     "ownGoals": 0
+    },
+    "h-ferra": {
+     "goals": 3,
+     "ownGoals": 0
+    },
+    "mxafb2a57begy4": {
+     "goals": 0,
+     "ownGoals": 0
+    },
+    "h-finca": {
+     "goals": 5,
+     "ownGoals": 0
+    },
+    "h-danzo": {
+     "goals": 1,
+     "ownGoals": 0
+    },
+    "mxafaf5xaiql7h": {
+     "goals": 3,
+     "ownGoals": 0
+    },
+    "mxafawtx4qtrwc": {
+     "goals": 2,
+     "ownGoals": 0
+    },
+    "h-fedebanfi": {
+     "goals": 0,
+     "ownGoals": 0
+    }
+   },
+   "score": null,
+   "extra": [],
+   "notes": "Partita importata dallo storico Excel.",
+   "status": "closed",
+   "imported": true,
+   "avgs": {
+    "mxaf9xh96sejzv": 8.57,
+    "mxafaiutsdejgb": 8.86,
+    "mxafck45xwom1v": 7.29,
+    "h-ferra": 7.93,
+    "mxafb2a57begy4": 6.86,
+    "h-finca": 8.64,
+    "h-danzo": 7.86,
+    "mxafaf5xaiql7h": 8.36,
+    "mxafawtx4qtrwc": 8.07,
+    "h-fedebanfi": 7.21
+   },
+   "mvp": "mxafaiutsdejgb",
+   "createdAt": 0
+  },
+  {
+   "id": "hist-2026-10-28",
+   "date": "2026-10-28",
+   "time": "",
+   "place": "",
+   "title": "",
+   "teams": [
+    {
+     "name": "Bianchi",
+     "color": "#ffffff",
+     "players": [
+      "mxafb2a57begy4",
+      "mxafck45xwom1v",
+      "mxafaf5xaiql7h",
+      "mxafab1pzpc6k9",
+      "h-luke",
+      "mxaf9xh96sejzv",
+      "h-finca"
+     ]
+    },
+    {
+     "name": "Neri",
+     "color": "#121212",
+     "players": [
+      "h-brugno",
+      "h-danzo",
+      "mxafanr1563d64",
+      "mxafc7jpdezs97",
+      "h-erroz",
+      "mxafaiutsdejgb",
+      "h-pietro"
+     ]
+    }
+   ],
+   "stats": {
+    "mxafb2a57begy4": {
+     "goals": 1,
+     "ownGoals": 0
+    },
+    "mxafck45xwom1v": {
+     "goals": 0,
+     "ownGoals": 0
+    },
+    "mxafaf5xaiql7h": {
+     "goals": 0,
+     "ownGoals": 0
+    },
+    "mxafab1pzpc6k9": {
+     "goals": 1,
+     "ownGoals": 0
+    },
+    "h-luke": {
+     "goals": 1,
+     "ownGoals": 0
+    },
+    "mxaf9xh96sejzv": {
+     "goals": 4,
+     "ownGoals": 0
+    },
+    "h-finca": {
+     "goals": 2,
+     "ownGoals": 0
+    },
+    "h-brugno": {
+     "goals": 0,
+     "ownGoals": 0
+    },
+    "h-danzo": {
+     "goals": 3,
+     "ownGoals": 0
+    },
+    "mxafanr1563d64": {
+     "goals": 1,
+     "ownGoals": 0
+    },
+    "mxafc7jpdezs97": {
+     "goals": 1,
+     "ownGoals": 0
+    },
+    "h-erroz": {
+     "goals": 0,
+     "ownGoals": 0
+    },
+    "mxafaiutsdejgb": {
+     "goals": 2,
+     "ownGoals": 0
+    },
+    "h-pietro": {
+     "goals": 1,
+     "ownGoals": 0
+    }
+   },
+   "score": null,
+   "extra": [],
+   "notes": "Partita importata dallo storico Excel.",
+   "status": "closed",
+   "imported": true,
+   "avgs": {
+    "mxafb2a57begy4": 7.14,
+    "mxafck45xwom1v": 7.15,
+    "mxafaf5xaiql7h": 7.65,
+    "mxafab1pzpc6k9": 7.8,
+    "h-luke": 7.5,
+    "mxaf9xh96sejzv": 8.8,
+    "h-finca": 8.35,
+    "h-brugno": 6.8,
+    "h-danzo": 8.3,
+    "mxafanr1563d64": 7.6,
+    "mxafc7jpdezs97": 8.0,
+    "h-erroz": 6.85,
+    "mxafaiutsdejgb": 8.15,
+    "h-pietro": 7.4
+   },
+   "mvp": "mxaf9xh96sejzv",
+   "createdAt": 0
+  },
+  {
+   "id": "hist-2026-11-04",
+   "date": "2026-11-04",
+   "time": "",
+   "place": "",
+   "title": "",
+   "teams": [
+    {
+     "name": "Bianchi",
+     "color": "#ffffff",
+     "players": [
+      "mxafb2a57begy4",
+      "h-davidemao",
+      "mxafaf5xaiql7h",
+      "mxafab1pzpc6k9",
+      "mxafanr1563d64",
+      "mxaf9xh96sejzv",
+      "h-matte"
+     ]
+    },
+    {
+     "name": "Neri",
+     "color": "#121212",
+     "players": [
+      "h-ferra",
+      "h-danzo",
+      "h-luke",
+      "mxafc7jpdezs97",
+      "h-erroz",
+      "mxafaiutsdejgb",
+      "h-finca"
+     ]
+    }
+   ],
+   "stats": {
+    "mxafb2a57begy4": {
+     "goals": 0,
+     "ownGoals": 0
+    },
+    "h-davidemao": {
+     "goals": 1,
+     "ownGoals": 0
+    },
+    "mxafaf5xaiql7h": {
+     "goals": 0,
+     "ownGoals": 0
+    },
+    "mxafab1pzpc6k9": {
+     "goals": 0,
+     "ownGoals": 0
+    },
+    "mxafanr1563d64": {
+     "goals": 1,
+     "ownGoals": 0
+    },
+    "mxaf9xh96sejzv": {
+     "goals": 1,
+     "ownGoals": 0
+    },
+    "h-matte": {
+     "goals": 0,
+     "ownGoals": 0
+    },
+    "h-ferra": {
+     "goals": 0,
+     "ownGoals": 0
+    },
+    "h-danzo": {
+     "goals": 2,
+     "ownGoals": 0
+    },
+    "h-luke": {
+     "goals": 1,
+     "ownGoals": 0
+    },
+    "mxafc7jpdezs97": {
+     "goals": 0,
+     "ownGoals": 0
+    },
+    "h-erroz": {
+     "goals": 0,
+     "ownGoals": 0
+    },
+    "mxafaiutsdejgb": {
+     "goals": 1,
+     "ownGoals": 0
+    },
+    "h-finca": {
+     "goals": 0,
+     "ownGoals": 0
+    }
+   },
+   "score": null,
+   "extra": [],
+   "notes": "Partita importata dallo storico Excel.",
+   "status": "closed",
+   "imported": true,
+   "avgs": {
+    "mxafb2a57begy4": 6.83,
+    "h-davidemao": 8.05,
+    "mxafaf5xaiql7h": 7.67,
+    "mxafab1pzpc6k9": 7.45,
+    "mxafanr1563d64": 7.72,
+    "mxaf9xh96sejzv": 7.67,
+    "h-matte": 7.78,
+    "h-ferra": 6.78,
+    "h-danzo": 7.89,
+    "h-luke": 8.11,
+    "mxafc7jpdezs97": 7.89,
+    "h-erroz": 7.0,
+    "mxafaiutsdejgb": 8.1,
+    "h-finca": 7.5
+   },
+   "mvp": "h-luke",
+   "createdAt": 0
+  },
+  {
+   "id": "hist-2026-11-11",
+   "date": "2026-11-11",
+   "time": "",
+   "place": "",
+   "title": "",
+   "teams": [
+    {
+     "name": "Bianchi",
+     "color": "#ffffff",
+     "players": [
+      "h-brugno",
+      "mxafck45xwom1v",
+      "mxaf9xh96sejzv",
+      "h-luke",
+      "mxafc7jpdezs97"
+     ]
+    },
+    {
+     "name": "Neri",
+     "color": "#121212",
+     "players": [
+      "mxafb2a57begy4",
+      "h-danzo",
+      "mxafaiutsdejgb",
+      "mxafanr1563d64",
+      "h-pietro"
+     ]
+    }
+   ],
+   "stats": {
+    "h-brugno": {
+     "goals": 0,
+     "ownGoals": 0
+    },
+    "mxafck45xwom1v": {
+     "goals": 2,
+     "ownGoals": 0
+    },
+    "mxaf9xh96sejzv": {
+     "goals": 2,
+     "ownGoals": 0
+    },
+    "h-luke": {
+     "goals": 2,
+     "ownGoals": 0
+    },
+    "mxafc7jpdezs97": {
+     "goals": 0,
+     "ownGoals": 0
+    },
+    "mxafb2a57begy4": {
+     "goals": 0,
+     "ownGoals": 0
+    },
+    "h-danzo": {
+     "goals": 3,
+     "ownGoals": 0
+    },
+    "mxafaiutsdejgb": {
+     "goals": 3,
+     "ownGoals": 0
+    },
+    "mxafanr1563d64": {
+     "goals": 2,
+     "ownGoals": 0
+    },
+    "h-pietro": {
+     "goals": 0,
+     "ownGoals": 0
+    }
+   },
+   "score": null,
+   "extra": [],
+   "notes": "Partita importata dallo storico Excel.",
+   "status": "closed",
+   "imported": true,
+   "avgs": {
+    "h-brugno": 6.5,
+    "mxafck45xwom1v": 7.5,
+    "mxaf9xh96sejzv": 7.93,
+    "h-luke": 7.79,
+    "mxafc7jpdezs97": 7.71,
+    "mxafb2a57begy4": 7.21,
+    "h-danzo": 8.29,
+    "mxafaiutsdejgb": 8.29,
+    "mxafanr1563d64": 7.79,
+    "h-pietro": 7.43
+   },
+   "mvp": "h-danzo",
+   "createdAt": 0
+  },
+  {
+   "id": "hist-2026-11-17",
+   "date": "2026-11-17",
+   "time": "",
+   "place": "",
+   "title": "",
+   "teams": [
+    {
+     "name": "Bianchi",
+     "color": "#ffffff",
+     "players": [
+      "h-rusco",
+      "mxafck45xwom1v",
+      "mxaf9xh96sejzv",
+      "mxafaf5xaiql7h",
+      "mxafa7rphhq8gn"
+     ]
+    },
+    {
+     "name": "Neri",
+     "color": "#121212",
+     "players": [
+      "mxafb2a57begy4",
+      "mxafc7jpdezs97",
+      "h-luke",
+      "h-samu",
+      "h-matte"
+     ]
+    }
+   ],
+   "stats": {
+    "h-rusco": {
+     "goals": 0,
+     "ownGoals": 0
+    },
+    "mxafck45xwom1v": {
+     "goals": 0,
+     "ownGoals": 0
+    },
+    "mxaf9xh96sejzv": {
+     "goals": 3,
+     "ownGoals": 0
+    },
+    "mxafaf5xaiql7h": {
+     "goals": 1,
+     "ownGoals": 0
+    },
+    "mxafa7rphhq8gn": {
+     "goals": 0,
+     "ownGoals": 0
+    },
+    "mxafb2a57begy4": {
+     "goals": 0,
+     "ownGoals": 0
+    },
+    "mxafc7jpdezs97": {
+     "goals": 0,
+     "ownGoals": 0
+    },
+    "h-luke": {
+     "goals": 2,
+     "ownGoals": 0
+    },
+    "h-samu": {
+     "goals": 3,
+     "ownGoals": 0
+    },
+    "h-matte": {
+     "goals": 1,
+     "ownGoals": 0
+    }
+   },
+   "score": null,
+   "extra": [],
+   "notes": "Partita importata dallo storico Excel.",
+   "status": "closed",
+   "imported": true,
+   "avgs": {
+    "h-rusco": 7.86,
+    "mxafck45xwom1v": 6.58,
+    "mxaf9xh96sejzv": 8.08,
+    "mxafaf5xaiql7h": 7.17,
+    "mxafa7rphhq8gn": 6.25,
+    "mxafb2a57begy4": 6.83,
+    "mxafc7jpdezs97": 7.83,
+    "h-luke": 8.0,
+    "h-samu": 8.21,
+    "h-matte": 7.5
+   },
+   "mvp": null,
+   "createdAt": 0
+  },
+  {
+   "id": "hist-2026-11-27",
+   "date": "2026-11-27",
+   "time": "",
+   "place": "",
+   "title": "",
+   "teams": [
+    {
+     "name": "Bianchi",
+     "color": "#ffffff",
+     "players": [
+      "mxaf9xh96sejzv",
+      "mxafaiutsdejgb",
+      "mxafck45xwom1v",
+      "h-pietro",
+      "h-brugno"
+     ]
+    },
+    {
+     "name": "Neri",
+     "color": "#121212",
+     "players": [
+      "mxafc7jpdezs97",
+      "h-rusco",
+      "h-davidemao",
+      "mxafb2a57begy4",
+      "mxafanr1563d64"
+     ]
+    }
+   ],
+   "stats": {
+    "mxaf9xh96sejzv": {
+     "goals": 2,
+     "ownGoals": 0
+    },
+    "mxafaiutsdejgb": {
+     "goals": 1,
+     "ownGoals": 0
+    },
+    "mxafck45xwom1v": {
+     "goals": 0,
+     "ownGoals": 0
+    },
+    "h-pietro": {
+     "goals": 0,
+     "ownGoals": 0
+    },
+    "h-brugno": {
+     "goals": 0,
+     "ownGoals": 0
+    },
+    "mxafc7jpdezs97": {
+     "goals": 3,
+     "ownGoals": 0
+    },
+    "h-rusco": {
+     "goals": 0,
+     "ownGoals": 0
+    },
+    "h-davidemao": {
+     "goals": 2,
+     "ownGoals": 0
+    },
+    "mxafb2a57begy4": {
+     "goals": 1,
+     "ownGoals": 0
+    },
+    "mxafanr1563d64": {
+     "goals": 1,
+     "ownGoals": 0
+    }
+   },
+   "score": null,
+   "extra": [],
+   "notes": "Partita importata dallo storico Excel.",
+   "status": "closed",
+   "imported": true,
+   "avgs": {
+    "mxaf9xh96sejzv": 7.58,
+    "mxafaiutsdejgb": 7.33,
+    "mxafck45xwom1v": 6.92,
+    "h-pietro": 6.67,
+    "h-brugno": 6.58,
+    "mxafc7jpdezs97": 8.58,
+    "h-rusco": 8.33,
+    "h-davidemao": 9.07,
+    "mxafb2a57begy4": 7.33,
+    "mxafanr1563d64": 7.67
+   },
+   "mvp": "h-davidemao",
+   "createdAt": 0
+  }
+ ]
+}

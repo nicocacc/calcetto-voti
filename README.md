@@ -2,12 +2,14 @@
 
 Sito per dare i voti ai compagni dopo ogni partita di calcetto, al posto del sondaggio + Excel.
 
-- L'**admin** entra con username e password e carica la partita: squadre, gol, autogol, assist e campi a piacere (durata, arbitro, quota campo…).
+- L'**admin** entra con username e password e carica la partita: squadre, gol, autogol e campi a piacere (durata, arbitro, quota campo…). L'accesso admin vale solo sul dispositivo dove l'hai fatto, e gli altri non vedono nemmeno la scheda Admin.
 - In home ci sono le **ultime 5 partite**.
 - Ogni giocatore apre la partita, sceglie il suo nome in **"Chi sei?"** e vota gli altri (non se stesso) toccandoli su un **campo da calcio**.
+- **Un dispositivo = un giocatore.** La prima volta che uno sceglie il nome, il suo telefono resta legato a lui: da lì non può votare per altri, e nessun altro telefono può votare al posto suo. Solo l'admin può sbloccare un giocatore (es. se ha cambiato telefono).
 - Se mette voti a caso (es. 1 e 10, o tutti uguali) esce **"Ehi, non fare il pirla!"**.
 - Quando **hanno votato tutti** compaiono le **pagelle finali**: media togliendo il voto più alto e il più basso, MVP e "Bidone d'oro".
-- Ogni giocatore ha una **scheda stile figurina** (oro, argento, bronzo in base alla media) che si aggiorna da sola con voti, gol, assist, presenze, vittorie e MVP. L'admin può modificare nome, soprannome, foto, ruolo, numero, piede e descrizione.
+- Ogni giocatore ha una **scheda stile figurina** (oro da 8 in su, argento da 7,2, bronzo sotto) che si aggiorna da sola con voti, gol, autogol, presenze, vittorie e MVP. Nel sito si vede il **soprannome**; l'admin può modificare nome, soprannome, foto, ruolo, numero, piede e descrizione.
+- Lo **storico dall'Excel** (partite da settembre a novembre 2026) si importa con un pulsante dall'area admin.
 
 Il sito è fatto solo di file statici (HTML, CSS e JavaScript), senza installare nulla e senza build: va bene per **GitHub Pages**.
 
@@ -51,14 +53,16 @@ GitHub Pages pubblica solo file statici: non può salvare i voti di dieci person
 2. Scegli una località europea (es. `europe-west`) e avvia in **modalità produzione**.
 3. Apri la scheda **Regole**, cancella tutto, incolla il contenuto del file [`firestore.rules`](firestore.rules) di questo repository e clicca **Pubblica**.
 
-### 3. Crea l'utente admin
+### 3. Crea l'utente admin e attiva l'accesso anonimo
 
 1. Apri **Build → Authentication → Inizia**.
-2. Nella scheda **Metodo di accesso** abilita **Email/password**.
+2. Nella scheda **Metodo di accesso** abilita **Email/password** e anche **Anonimo**. L'accesso anonimo serve a dare a ogni telefono un'identità invisibile, così un dispositivo resta legato a un solo giocatore. Senza, il sito mostra un errore.
 3. Nella scheda **Utenti** clicca **Aggiungi utente**:
    - email: `admin@calcetto.app` (non serve che esista davvero);
    - password: quella che vuoi.
 4. Sul sito entrerai con username **`admin`** e quella password. Il sito aggiunge da solo `@calcetto.app`.
+
+Se il tuo utente admin ha un'altra email (non `admin@calcetto.app`), scrivila nella lista dentro `firestore.rules`, altrimenti l'admin non potrà salvare nulla.
 
 Per avere **più admin** crea altri utenti, per esempio `nick@calcetto.app`, e aggiungi la loro email nella lista dentro `firestore.rules`:
 
@@ -98,10 +102,16 @@ Ogni modifica salvata su `main` si ripubblica da sola.
 
 ## Uso di tutti i giorni
 
+**Prima volta: importa lo storico.** Entra come admin: in cima all'area admin c'è il riquadro **Importa lo storico dall'Excel**. Apri "Chi è chi" per controllare gli abbinamenti, poi premi **Importa**. Le partite già inserite e i loro voti non vengono toccati; puoi premere il pulsante anche più volte senza creare doppioni. I dati stanno in [`data/storico.json`](data/storico.json).
+
+Per lo storico ci sono solo le medie finali dell'Excel, non i singoli voti, quindi in quelle partite le pagelle mostrano le medie e l'MVP scritto nell'Excel.
+
+**Entrare come admin:** in fondo alla home c'è il link **Area admin**. Una volta dentro compare la scheda Admin, solo su quel dispositivo.
+
 **Admin, dopo la partita:**
 1. Apri **Admin**, entra e clicca **+ Nuova partita**.
 2. Metti data, ora e campo, poi assegna ogni giocatore a una squadra con i pulsanti accanto al nome.
-3. Usa i contatori − / + per ⚽ gol, 👟 assist e 🔴 autogol. Il risultato si calcola da solo, contando anche gli autogol per l'altra squadra; se serve puoi scriverlo a mano.
+3. Usa i contatori − / + per ⚽ gol e 🔴 autogol. Il risultato si calcola da solo, contando anche gli autogol per l'altra squadra; se serve puoi scriverlo a mano.
 4. Se vuoi aggiungi **campi personalizzati** e note, poi clicca **Salva**.
 5. Manda il link della partita nel gruppo WhatsApp.
 
@@ -109,11 +119,13 @@ Se manca un giocatore puoi aggiungerlo al volo dalla stessa schermata. Foto, ruo
 
 **Giocatori:**
 1. Aprono il link oppure la home e toccano la partita.
-2. Toccano **Vota ora**, poi il proprio nome in **Chi sei?**.
+2. Toccano **Vota i compagni**. La prima volta scelgono il proprio nome in **Chi sei?** e confermano: da lì il telefono è legato a loro e le volte dopo si va dritti al voto.
 3. Toccano ogni compagno sul campo e scelgono il voto (da 1 a 10, anche col mezzo voto).
 4. Toccano **Invia voti**. Si può votare una volta sola per partita.
 
 **Se qualcuno sbaglia:** l'admin può **azzerare tutti i voti** della partita dalla sua pagina di modifica.
+
+**Se qualcuno cambia telefono o ha scelto il nome sbagliato:** Admin → tocca il giocatore (🔒 = già legato) → **Sblocca dispositivo**. Alla votazione dopo potrà scegliere di nuovo il nome.
 
 ---
 
@@ -137,7 +149,8 @@ L'alert "non fare il pirla" avvisa ma non blocca: chi è sicuro del voto può co
 
 ## Limiti da sapere
 
-- **"Chi sei?" si basa sulla fiducia**: non c'è una password per ogni giocatore, quindi in teoria uno potrebbe votare al posto di un altro. Chi ha già votato però è bloccato, e se succede l'admin azzera i voti.
+- **Il primo che sceglie un nome se lo prende**: se qualcuno sceglie il tuo nome prima di te, l'admin lo sblocca e azzera i voti di quella partita.
+- Se uno cancella i dati del browser o usa la navigazione in incognito perde il legame, e serve l'admin per sbloccarlo.
 - Le schede dei giocatori le modifica solo l'admin, così nessuno può cambiare la foto degli altri.
 - I voti sono anonimi nel sito, ma l'admin li vede nel database Firebase.
 
@@ -151,6 +164,7 @@ css/style.css      grafica
 js/config.js       ⚙️ impostazioni (l'unico file da toccare)
 js/store.js        salvataggio dati (Firebase oppure demo locale)
 js/stats.js        calcoli: medie, risultati, schede, controllo "pirla"
+data/storico.json  partite passate dall'Excel, da importare dall'area admin
 js/app.js          schermate e navigazione
 firestore.rules    regole di sicurezza da copiare in Firebase
 ```

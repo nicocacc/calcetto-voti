@@ -1,15 +1,18 @@
 // Archivio dati: Firebase (condiviso) oppure localStorage (modalità demo).
-// Tiene una copia in memoria di giocatori, partite e voti e avvisa l'app
-// quando qualcosa cambia.
+// Tiene in memoria giocatori, partite, voti e "claims" (quale dispositivo è
+// legato a quale giocatore) e avvisa l'app quando qualcosa cambia.
 import { CONFIG } from "./config.js";
 
 const FB = "https://www.gstatic.com/firebasejs/13.4.0/";
+const ME_KEY = "calcetto-me";
 
 export const db = {
   mode: "demo",
   players: [],
   matches: [],
   votes: [],
+  claims: [],   // [{id: playerId, uid}]
+  uid: null,    // identità anonima di questo dispositivo
   admin: false,
   _listeners: [],
   onChange(fn) { this._listeners.push(fn); },
@@ -18,6 +21,19 @@ export const db = {
 
 export const uid = () =>
   Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+/** Il giocatore legato a questo dispositivo (o null). */
+export function myPlayerId() {
+  if (db.mode === "firebase") {
+    const c = db.claims.find((c) => c.uid === db.uid);
+    if (c) return c.id;
+    // l'admin vota con l'identità salvata sul dispositivo
+    if (db.admin) return localStorage.getItem(ME_KEY);
+    return null;
+  }
+  return localStorage.getItem(ME_KEY);
+}
+export const isClaimed = (pid) => db.claims.some((c) => c.id === pid);
 
 let impl;
 
@@ -40,8 +56,17 @@ export const deleteVotes = async (matchId) => {
 export async function addVote(vote) {
   vote.id = `${vote.matchId}_${vote.voterId}`;
   if (db.votes.some((v) => v.id === vote.id)) throw new Error("Hai già votato per questa partita.");
-  await impl.put("votes", vote);
+  try { await impl.put("votes", vote); }
+  catch (e) { console.error(e); throw new Error("Voto rifiutato: questo dispositivo non è legato a questo giocatore, o la votazione è chiusa."); }
 }
+/** Lega questo dispositivo a un giocatore (una volta sola). */
+export async function claimPlayer(pid) {
+  if (isClaimed(pid) && myPlayerId() !== pid) throw new Error("Questo giocatore è già legato a un altro dispositivo. Chiedi all'admin di sbloccarlo.");
+  await impl.claim(pid);
+  localStorage.setItem(ME_KEY, pid);
+}
+/** Admin: scollega il dispositivo di un giocatore. */
+export const releaseClaim = (pid) => impl.release(pid);
 export const login = (u, p) => impl.login(u.trim(), p);
 export const logout = () => impl.logout();
 
@@ -49,16 +74,14 @@ export const logout = () => impl.logout();
 function demoImpl() {
   const KEY = "calcetto-demo-v1";
   const persist = () =>
-    localStorage.setItem(KEY, JSON.stringify({ players: db.players, matches: db.matches, votes: db.votes }));
+    localStorage.setItem(KEY, JSON.stringify({ players: db.players, matches: db.matches, votes: db.votes, claims: db.claims }));
   return {
     async start() {
       const saved = JSON.parse(localStorage.getItem(KEY) || "null");
-      Object.assign(db, saved || seed());
+      Object.assign(db, { claims: [] }, saved || seed());
       if (!saved) persist();
+      db.uid = "demo-device";
       db.admin = sessionStorage.getItem("calcetto-admin") === "1";
-      window.addEventListener("storage", (e) => {
-        if (e.key === KEY) { Object.assign(db, JSON.parse(e.newValue)); db._emit(); }
-      });
     },
     async put(col, obj) {
       const list = db[col];
@@ -68,6 +91,16 @@ function demoImpl() {
     },
     async del(col, id) {
       db[col] = db[col].filter((x) => x.id !== id);
+      persist(); db._emit();
+    },
+    async claim(pid) {
+      db.claims = db.claims.filter((c) => c.uid !== db.uid);
+      db.claims.push({ id: pid, uid: db.uid });
+      persist(); db._emit();
+    },
+    async release(pid) {
+      db.claims = db.claims.filter((c) => c.id !== pid);
+      if (localStorage.getItem(ME_KEY) === pid) localStorage.removeItem(ME_KEY);
       persist(); db._emit();
     },
     async login(u, p) {
@@ -88,7 +121,7 @@ function seed() {
     ["Marco", "POR"], ["Luca", "DIF"], ["Andrea", "CEN"], ["Matteo", "ATT"], ["Simone", "DIF"],
     ["Davide", "POR"], ["Fede", "CEN"], ["Ale", "ATT"], ["Giorgio", "DIF"], ["Paolo", "CEN"],
   ];
-  const players = names.map(([name, role], i) => ({ id: "p" + i, name, role, number: i + 1, photo: "", foot: "Destro", bio: "" }));
+  const players = names.map(([name, role], i) => ({ id: "p" + i, name, nickname: "", role, number: i + 1, photo: "", foot: "Destro", bio: "" }));
   const today = new Date().toISOString().slice(0, 10);
   const matches = [{
     id: "demo1", date: today, time: "21:00", place: "Campo comunale", title: "",
@@ -96,13 +129,12 @@ function seed() {
       { name: "Bianchi", color: "#f5f5f5", players: ["p0", "p1", "p2", "p3", "p4"] },
       { name: "Neri", color: "#1f2933", players: ["p5", "p6", "p7", "p8", "p9"] },
     ],
-    stats: { p3: { goals: 3, assists: 0, ownGoals: 0 }, p2: { goals: 1, assists: 2, ownGoals: 0 },
-             p7: { goals: 2, assists: 1, ownGoals: 0 }, p8: { goals: 0, assists: 0, ownGoals: 1 },
-             p6: { goals: 1, assists: 1, ownGoals: 0 } },
+    stats: { p3: { goals: 3, ownGoals: 0 }, p2: { goals: 1, ownGoals: 0 },
+             p7: { goals: 2, ownGoals: 0 }, p8: { goals: 0, ownGoals: 1 }, p6: { goals: 1, ownGoals: 0 } },
     score: null, extra: [{ label: "Durata", value: "60'" }], notes: "Partita demo: prova a votare!",
     status: "open", createdAt: Date.now(),
   }];
-  return { players, matches, votes: [] };
+  return { players, matches, votes: [], claims: [] };
 }
 
 // ---------------------------------------------------------------- FIREBASE
@@ -115,28 +147,73 @@ async function firebaseImpl() {
   const app = initializeApp(CONFIG.firebase);
   const store = fs.getFirestore(app);
   const auth = au.getAuth(app);
+  const ref = (col, id) => fs.doc(store, col, id);
+
+  // Lega in un'unica scrittura: claims/{giocatore} e devices/{uid}
+  async function writeClaim(pid) {
+    const b = fs.writeBatch(store);
+    b.set(ref("claims", pid), { uid: auth.currentUser.uid, at: Date.now() });
+    b.set(ref("devices", auth.currentUser.uid), { pid });
+    await b.commit();
+  }
+  async function deleteClaim(pid) {
+    const c = db.claims.find((c) => c.id === pid);
+    const b = fs.writeBatch(store);
+    b.delete(ref("claims", pid));
+    if (c) b.delete(ref("devices", c.uid));
+    await b.commit();
+  }
+
   return {
     start() {
-      au.onAuthStateChanged(auth, (u) => { db.admin = !!u; db._emit(); });
-      // Ascolta le tre collezioni in tempo reale; risolve quando tutte hanno caricato.
-      const cols = ["players", "matches", "votes"];
-      return Promise.all(cols.map((col) => new Promise((resolve, reject) => {
+      // Ogni dispositivo ha un'identità anonima Firebase; l'admin invece entra con email.
+      const authReady = new Promise((resolve) => {
+        au.onAuthStateChanged(auth, (u) => {
+          if (!u) {
+            au.signInAnonymously(auth).catch((e) => {
+              // Accesso anonimo non attivo: il sito si vede lo stesso, ma non si può votare.
+              console.error(e); db.authError = e.code || e.message; resolve(); db._emit();
+            });
+            return;
+          }
+          db.authError = null;
+          db.uid = u.uid;
+          db.admin = !u.isAnonymous;
+          resolve(); db._emit();
+        });
+      });
+      const cols = ["players", "matches", "votes", "claims"];
+      const data = Promise.all(cols.map((col) => new Promise((resolve, reject) => {
         fs.onSnapshot(fs.collection(store, col), (snap) => {
           db[col] = snap.docs.map((d) => ({ ...d.data(), id: d.id }));
           resolve(); db._emit();
-        }, (err) => { console.error(err); reject(err); });
+        }, (err) => { console.error(col, err); reject(err); });
       })));
+      return Promise.all([authReady, data]);
     },
     put(col, obj) {
       const { id, ...data } = obj;
-      return fs.setDoc(fs.doc(store, col, id), JSON.parse(JSON.stringify(data)));
+      return fs.setDoc(ref(col, id), JSON.parse(JSON.stringify(data)));
     },
-    del(col, id) { return fs.deleteDoc(fs.doc(store, col, id)); },
+    del(col, id) { return fs.deleteDoc(ref(col, id)); },
+    async claim(pid) {
+      try { await writeClaim(pid); }
+      catch (e) { console.error(e); throw new Error("Non riesco a legare il dispositivo: forse questo giocatore o questo dispositivo sono già associati."); }
+    },
+    release: deleteClaim,
     async login(u, p) {
       const email = u.includes("@") ? u : `${u}@${CONFIG.adminEmailDomain}`;
       try { await au.signInWithEmailAndPassword(auth, email, p); }
       catch { throw new Error("Username o password sbagliati."); }
     },
-    logout() { return au.signOut(auth); },
+    async logout() {
+      // Uscendo, il dispositivo riceve una nuova identità anonima:
+      // spostiamo il legame col giocatore su quella nuova.
+      const me = localStorage.getItem("calcetto-me");
+      if (me && db.claims.some((c) => c.id === me)) await deleteClaim(me).catch(console.error);
+      await au.signOut(auth);
+      await new Promise((r) => { const off = au.onAuthStateChanged(auth, (u) => { if (u?.isAnonymous) { off(); r(); } }); });
+      if (me && !db.claims.some((c) => c.id === me)) await writeClaim(me).catch(console.error);
+    },
   };
 }

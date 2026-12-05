@@ -16,7 +16,9 @@ export const fmt = (n, d = 1) => (n == null || isNaN(n) ? "–" : n.toFixed(d).r
 
 export const participants = (m) => [...(m.teams[0].players || []), ...(m.teams[1].players || [])];
 export const teamOf = (m, pid) => (m.teams[0].players.includes(pid) ? 0 : m.teams[1].players.includes(pid) ? 1 : -1);
-export const statOf = (m, pid) => ({ goals: 0, assists: 0, ownGoals: 0, ...(m.stats?.[pid] || {}) });
+export const statOf = (m, pid) => ({ goals: 0, ownGoals: 0, ...(m.stats?.[pid] || {}) });
+/** Nome mostrato: soprannome se c'è, altrimenti nome. */
+export const dn = (p) => (p ? p.nickname || p.name : "?");
 export const playerById = (id) => db.players.find((p) => p.id === id);
 export const matchVotes = (m) => db.votes.filter((v) => v.matchId === m.id);
 
@@ -36,12 +38,17 @@ export function votingState(m) {
   const votes = matchVotes(m);
   const voted = new Set(votes.map((v) => v.voterId));
   const allVoted = parts.length > 0 && parts.every((p) => voted.has(p));
-  const resultsVisible = allVoted || m.status === "closed";
+  const resultsVisible = allVoted || m.status === "closed" || !!m.imported;
   return { parts, votes, voted, allVoted, resultsVisible, open: m.status !== "closed" && !allVoted };
 }
 
 /** Classifica della partita: [{pid, avg, votes:[...], team}] ordinata per media. */
 export function matchResults(m) {
+  if (m.imported) {
+    return participants(m)
+      .map((pid) => ({ pid, team: teamOf(m, pid), votes: [], avg: m.avgs?.[pid] ?? null, imported: true }))
+      .sort((a, b) => (b.avg ?? -1) - (a.avg ?? -1));
+  }
   const votes = matchVotes(m);
   return participants(m)
     .map((pid) => {
@@ -56,13 +63,13 @@ export const sortedMatches = () =>
 
 /** Scheda giocatore: presenze, gol, assist, media voto, MVP, ultimi voti. */
 export function playerStats(pid) {
-  const s = { played: 0, goals: 0, assists: 0, ownGoals: 0, wins: 0, draws: 0, losses: 0, mvp: 0, ratings: [], avg: null, best: null };
+  const s = { played: 0, goals: 0, ownGoals: 0, wins: 0, draws: 0, losses: 0, mvp: 0, ratings: [], avg: null, best: null };
   for (const m of sortedMatches().reverse()) {
     const t = teamOf(m, pid);
     if (t < 0) continue;
     s.played++;
     const st = statOf(m, pid);
-    s.goals += +st.goals || 0; s.assists += +st.assists || 0; s.ownGoals += +st.ownGoals || 0;
+    s.goals += +st.goals || 0; s.ownGoals += +st.ownGoals || 0;
     const sc = score(m);
     if (sc[t] > sc[1 - t]) s.wins++; else if (sc[t] < sc[1 - t]) s.losses++; else s.draws++;
     if (!votingState(m).resultsVisible) continue;
@@ -70,7 +77,7 @@ export function playerStats(pid) {
     const mine = res.find((r) => r.pid === pid);
     if (mine?.avg != null) {
       s.ratings.push({ matchId: m.id, date: m.date, avg: mine.avg });
-      if (res[0].pid === pid) s.mvp++;
+      if ((m.imported ? m.mvp : res[0].pid) === pid) s.mvp++;
     }
   }
   if (s.ratings.length) {
@@ -82,8 +89,8 @@ export function playerStats(pid) {
 
 export function cardTier(avg) {
   if (avg == null) return "none";
-  if (avg >= 7.5) return "gold";
-  if (avg >= 6.5) return "silver";
+  if (avg >= 8) return "gold";
+  if (avg >= 7.2) return "silver";
   return "bronze";
 }
 
@@ -93,7 +100,7 @@ export function pirlaCheck(ratings) {
   const entries = Object.entries(ratings);
   const vals = entries.map(([, v]) => v);
   const reasons = [];
-  const name = (id) => playerById(id)?.name || "?";
+  const name = (id) => dn(playerById(id));
   const low = entries.filter(([, v]) => v <= P.lowVote);
   const high = entries.filter(([, v]) => v >= P.highVote);
   if (low.length) reasons.push(`Voti bassissimi a ${low.map(([id, v]) => `${name(id)} (${fmt(v)})`).join(", ")}`);

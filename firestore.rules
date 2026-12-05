@@ -10,8 +10,9 @@ service cloud.firestore {
       return request.auth != null
         && request.auth.token.email in ['admin@calcetto.app'];
     }
+    function matchOf(id) { return get(/databases/$(database)/documents/matches/$(id)).data; }
 
-    // Tutti possono leggere; solo gli admin scrivono giocatori e partite.
+    // Tutti leggono; solo gli admin scrivono giocatori e partite.
     match /players/{id} {
       allow read: if true;
       allow write: if isAdmin();
@@ -21,20 +22,45 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // Voti: chiunque può CREARE il proprio voto (una volta sola),
-    // solo se la votazione è aperta e chi vota ha giocato la partita.
-    // Nessuno può modificarlo; solo l'admin può cancellarlo.
+    // Legame dispositivo <-> giocatore.
+    // claims/{giocatore} = { uid }   devices/{uid} = { pid }
+    // Si creano insieme, una volta sola: un dispositivo = un giocatore,
+    // un giocatore = un dispositivo. Solo l'admin può sbloccarli.
+    match /claims/{pid} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'at'])
+        && exists(/databases/$(database)/documents/players/$(pid))
+        && !exists(/databases/$(database)/documents/devices/$(request.auth.uid))
+        && getAfter(/databases/$(database)/documents/devices/$(request.auth.uid)).data.pid == pid;
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+    match /devices/{uid} {
+      allow read: if request.auth != null && (request.auth.uid == uid || isAdmin());
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['pid'])
+        && !exists(/databases/$(database)/documents/claims/$(request.resource.data.pid))
+        && getAfter(/databases/$(database)/documents/claims/$(request.resource.data.pid)).data.uid == uid;
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+
+    // Voti: si crea solo il PROPRIO voto (dispositivo legato a quel giocatore),
+    // una volta sola, a votazione aperta, se hai giocato. Mai modificabile.
     match /votes/{voteId} {
       allow read: if true;
-      allow create: if
-        voteId == request.resource.data.matchId + '_' + request.resource.data.voterId
+      allow create: if request.auth != null
+        && voteId == request.resource.data.matchId + '_' + request.resource.data.voterId
         && request.resource.data.keys().hasOnly(['matchId', 'voterId', 'ratings', 'createdAt'])
         && request.resource.data.ratings is map
         && !(request.resource.data.voterId in request.resource.data.ratings)
-        && exists(/databases/$(database)/documents/matches/$(request.resource.data.matchId))
-        && get(/databases/$(database)/documents/matches/$(request.resource.data.matchId)).data.status == 'open'
-        && (request.resource.data.voterId in get(/databases/$(database)/documents/matches/$(request.resource.data.matchId)).data.teams[0].players
-            || request.resource.data.voterId in get(/databases/$(database)/documents/matches/$(request.resource.data.matchId)).data.teams[1].players);
+        && matchOf(request.resource.data.matchId).status == 'open'
+        && (request.resource.data.voterId in matchOf(request.resource.data.matchId).teams[0].players
+            || request.resource.data.voterId in matchOf(request.resource.data.matchId).teams[1].players)
+        && (isAdmin()
+            || get(/databases/$(database)/documents/claims/$(request.resource.data.voterId)).data.uid == request.auth.uid);
       allow update: if false;
       allow delete: if isAdmin();
     }
