@@ -12,9 +12,9 @@ Compare l'icona col logo del club e il nome **New Magic App**, e si apre a tutto
 
 ## Intro e tema
 
-- All'apertura parte un'**intro allo stadio**: la squadra schierata su due file in maglia stile Ajax con sponsor **Magic Bar**, ognuno col suo soprannome. Il capitano (chi ha la media più alta) alza la coppa, tutti esultano, il pubblico (tante tifose, anche ricce) fa festa.
-- **Le facce:** se nella scheda di un giocatore c'è una **foto**, nell'intro viene usata come faccia. Senza foto il giocatore è disegnato. Caricate le foto per rendervi riconoscibili.
-- **Easter egg:** tocca la targa **Presidente Erroz** in tribuna per il suo messaggio, e tocca il **New Magic Bar** nell'angolo per vedere cosa succede ai due che bevono. 🍺
+- All'apertura parte un'**intro allo stadio** al tramonto, stile illustrazione realistica: in copertina gli **11 giocatori più presenti** alle partite, su due file, in maglia stile Ajax con sponsor **Magic Bar** e il soprannome sotto. Il capitano (la media più alta tra loro) alza la coppa, tutti esultano, il pubblico (tante tifose, anche ricce) fa festa.
+- **Le facce:** la foto del giocatore viene incollata sulla faccia così com'è. Si usa la foto della scheda; per Danzo, Fili, FedeDagna, Lollo, AleDagna, Ferio, Desa, Brugno, Luke ed Erroz ci sono già le foto della squadra (in `assets/faces/`). Una foto caricata dall'admin sulla scheda le sostituisce, anche in copertina. Chi non ha foto viene disegnato.
+- **Easter egg:** tocca la targa **Presidente Erroz** in tribuna per il suo messaggio. Al **New Magic Bar** nell'angolo ci sono sempre **Finca** e **AleDagna** a bere: toccali e vedi cosa succede. 🍺
 - Si entra solo toccando **VAI A CALCETTO**: l'intro resta finché non lo tocchi.
 - L'admin sceglie per tutti, da **Admin → Schermata iniziale**: **Animata**, **Statica** (immagine ferma) o **Nessuna**. L'intro compare una volta ogni volta che si apre l'app.
 - Il bottone in alto a destra cambia il **tema**: ◐ come il telefono, ☀ chiaro, ☾ scuro. Vale solo per quel dispositivo.
@@ -188,6 +188,8 @@ js/stats.js        calcoli: medie, risultati, schede, controllo "pirla"
 data/storico.json  partite passate dall'Excel, da importare dall'area admin
 js/app.js          schermate e navigazione
 js/intro.js        intro allo stadio (squadra, coppa, pubblico, presidente, bar)
+js/faces.js        foto della squadra abbinate ai giocatori
+assets/faces/      le foto delle facce
 js/theme.js        tema chiaro / scuro / sistema
 manifest.webmanifest, sw.js, assets/   per installarla come app (icone e logo)
 firestore.rules    regole di sicurezza da copiare in Firebase

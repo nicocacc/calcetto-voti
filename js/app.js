@@ -9,6 +9,7 @@ import {
 } from "./stats.js";
 import { runIntro, introMode, setIntroModeLocal } from "./intro.js";
 import { themePref, cycleTheme, themeIcon } from "./theme.js";
+import { photoOf } from "./faces.js";
 
 const $app = document.getElementById("app");
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -54,8 +55,9 @@ function textOn(hex) {
 }
 function avatar(p, color = "#1d3b2c", size = "") {
   const style = `background:${color};color:${textOn(color)}`;
-  return p?.photo
-    ? `<span class="avatar ${size}" style="${style}"><img src="${esc(p.photo)}" alt=""></span>`
+  const ph = photoOf(p);
+  return ph
+    ? `<span class="avatar ${size}" style="${style}"><img src="${esc(ph)}" alt=""></span>`
     : `<span class="avatar ${size}" style="${style}">${esc(initials(dn(p)))}</span>`;
 }
 const dot = (c) => `<i class="dot" style="background:${c}"></i>`;
@@ -386,7 +388,7 @@ function playerCard(p, big = false) {
       <div class="pc-shine"></div>
       <div class="pc-top"><div class="pc-rate">${st.avg == null ? "–" : fmt(st.avg)}</div><div class="pc-role">${esc(p.role || "")}</div>
         ${p.number ? `<div class="pc-num">${esc(p.number)}</div>` : ""}</div>
-      <div class="pc-photo">${p.photo ? `<img src="${esc(p.photo)}" alt="">` : `<span>${esc(initials(dn(p)))}</span>`}</div>
+      <div class="pc-photo">${photoOf(p) ? `<img src="${esc(photoOf(p))}" alt="">` : `<span>${esc(initials(dn(p)))}</span>`}</div>
       <div class="pc-name">${esc(dn(p))}</div>
       <div class="pc-stats">
         <div><b>${st.played}</b><small>PG</small></div><div><b>${st.goals}</b><small>GOL</small></div>
@@ -776,7 +778,7 @@ $app.addEventListener("click", async (e) => {
   }
 
   if (pDraft && r[1] === "player") {
-    if (el.id === "photo-del") { pDraft.photo = ""; return rerender(); }
+    if (el.id === "photo-del") { pDraft.photo = ""; delete pDraft.photoAt; return rerender(); }
     if (el.id === "release" && await confirmBox("Sbloccare il dispositivo di questo giocatore? Alla prossima votazione potrà scegliere di nuovo il nome.")) {
       try { await releaseClaim(pDraft.id); toast("Dispositivo sbloccato"); } catch (err) { toast("Errore: " + err.message, "err"); }
       return rerender();
@@ -814,7 +816,7 @@ $app.addEventListener("change", async (e) => {
   }
   if (t.id === "manual-score" && mDraft) { mDraft.score = t.checked ? score({ ...mDraft, score: null }) : null; rerender(); }
   if (t.id === "photo" && pDraft && t.files[0]) {
-    try { pDraft.photo = await resizeImage(t.files[0]); rerender(); } catch { toast("Immagine non valida", "err"); }
+    try { pDraft.photo = await resizeImage(t.files[0]); pDraft.photoAt = Date.now(); rerender(); } catch { toast("Immagine non valida", "err"); }
   }
 });
 
