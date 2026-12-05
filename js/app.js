@@ -77,11 +77,11 @@ function layout(content, active = "") {
   const me = playerById(myPlayerId());
   return `
     <header class="topbar">
-      <a href="#/" class="brand"><img class="logo" src="assets/logo.png" alt=""><span>${esc(CONFIG.appName)}</span></a>
+      <a href="#/" class="brand"><img class="logo" src="assets/logo.png" alt=""><span>${esc(CONFIG.appName.replace(/\s+app$/i, ""))}<em>${/\s+app$/i.test(CONFIG.appName) ? " App" : ""}</em></span></a>
       <div class="top-right">
         <button class="theme-btn" id="theme-btn" title="Tema: ${themePref()}" aria-label="Cambia tema">${themeIcon()}</button>
         ${me ? `<a class="me-pill" href="#/player/${me.id}">${avatar(me, "#d4ff3a", "xs")}<span>${esc(dn(me))}</span></a>` : ""}
-        ${db.admin ? `<a href="#/admin" class="admin-pill">ADMIN</a>` : ""}
+        <a href="#/admin" class="icon-btn ${db.admin ? "on" : ""}" aria-label="Area admin" title="Area admin"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3z"/>${db.admin ? '<path d="m8.5 12 2.5 2.5 4.5-5"/>' : '<circle cx="12" cy="11" r="2.2"/><path d="M12 13.2V16"/>'}</svg></a>
       </div>
     </header>
     ${db.mode === "demo" ? `<div class="demo-banner">Modalità demo: i dati restano solo su questo dispositivo.</div>` : ""}
@@ -166,7 +166,7 @@ function matchRow(m) {
     </a>`;
 }
 
-const adminLink = () => (db.admin ? "" : `<a class="admin-link" href="#/admin">Area admin</a>`);
+const adminLink = () => "";
 
 function viewHome(all = false) {
   const list = sortedMatches();
@@ -512,7 +512,7 @@ function viewAdmin() {
         <label>Username<input name="u" autocomplete="username" autocapitalize="off" required></label>
         <label>Password<input name="p" type="password" autocomplete="current-password" required></label>
         <button class="btn primary block">Entra</button>
-        <p class="muted small">L'accesso vale solo su questo dispositivo.${db.mode === "demo" ? ` Demo: <b>${esc(CONFIG.demoAdmin.username)}</b> / <b>${esc(CONFIG.demoAdmin.password)}</b>` : ""}</p>
+        <p class="muted small">L'accesso vale solo su questo dispositivo. Si entra sempre dallo scudo in alto a destra.${db.mode === "demo" ? ` Demo: <b>${esc(CONFIG.demoAdmin.username)}</b> / <b>${esc(CONFIG.demoAdmin.password)}</b>` : ""}</p>
       </form>`, "admin");
   }
   return layout(`

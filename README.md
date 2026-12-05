@@ -12,8 +12,11 @@ Compare l'icona col logo del club e il nome **New Magic App**, e si apre a tutto
 
 ## Intro e tema
 
-- All'apertura parte un'**intro in pixel art** stile vecchio videogioco di calcio: la squadra in maglia stile Ajax con sponsor **Magic Bar**, il capitano alza la coppa, tutti esultano e poi si entra. In tribuna c'è il **Presidente Erroz**: toccalo. 🤫
-- L'admin sceglie per tutti, da **Admin → Schermata iniziale**: **Animata**, **Statica** (immagine ferma, si tocca "Entra") o **Nessuna**. L'intro parte una volta ogni volta che si apre l'app; "Salta" la chiude subito.
+- All'apertura parte un'**intro allo stadio**: la squadra schierata su due file in maglia stile Ajax con sponsor **Magic Bar**, ognuno col suo soprannome. Il capitano (chi ha la media più alta) alza la coppa, tutti esultano, il pubblico (tante tifose, anche ricce) fa festa.
+- **Le facce:** se nella scheda di un giocatore c'è una **foto**, nell'intro viene usata come faccia. Senza foto il giocatore è disegnato. Caricate le foto per rendervi riconoscibili.
+- **Easter egg:** tocca la targa **Presidente Erroz** in tribuna per il suo messaggio, e tocca il **New Magic Bar** nell'angolo per vedere cosa succede ai due che bevono. 🍺
+- Si entra solo toccando **VAI A CALCETTO**: l'intro resta finché non lo tocchi.
+- L'admin sceglie per tutti, da **Admin → Schermata iniziale**: **Animata**, **Statica** (immagine ferma) o **Nessuna**. L'intro compare una volta ogni volta che si apre l'app.
 - Il bottone in alto a destra cambia il **tema**: ◐ come il telefono, ☀ chiaro, ☾ scuro. Vale solo per quel dispositivo.
 
 
@@ -122,7 +125,7 @@ Ogni modifica salvata su `main` si ripubblica da sola.
 
 Per lo storico ci sono solo le medie finali dell'Excel, non i singoli voti, quindi in quelle partite le pagelle mostrano le medie e l'MVP scritto nell'Excel.
 
-**Entrare come admin:** in fondo alla home c'è il link **Area admin**. Una volta dentro compare la scheda Admin, solo su quel dispositivo.
+**Entrare come admin:** tocca l'**icona a scudo** in alto a destra. Una volta dentro lo scudo diventa giallo e compare la scheda Admin, solo su quel dispositivo.
 
 **Admin, dopo la partita:**
 1. Apri **Admin**, entra e clicca **+ Nuova partita**.
@@ -184,7 +187,7 @@ js/store.js        salvataggio dati (Firebase oppure demo locale)
 js/stats.js        calcoli: medie, risultati, schede, controllo "pirla"
 data/storico.json  partite passate dall'Excel, da importare dall'area admin
 js/app.js          schermate e navigazione
-js/intro.js        intro in pixel art
+js/intro.js        intro allo stadio (squadra, coppa, pubblico, presidente, bar)
 js/theme.js        tema chiaro / scuro / sistema
 manifest.webmanifest, sw.js, assets/   per installarla come app (icone e logo)
 firestore.rules    regole di sicurezza da copiare in Firebase
