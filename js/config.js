@@ -12,7 +12,17 @@ export const CONFIG = {
   //  solo nel browser di chi usa il sito (utile per provarlo).
   //  Incolla qui l'oggetto `firebaseConfig` preso dalla console Firebase.
   // ---------------------------------------------------------------
-  firebase: null,
+  
+  firebase: {
+  apiKey: "AIzaSyBqsw53qbhNP1quCFJABaDHLcCyWLNWmpQ",
+  authDomain: "voti-calcetto-b6ea9.firebaseapp.com",
+  projectId: "voti-calcetto-b6ea9",
+  storageBucket: "voti-calcetto-b6ea9.firebasestorage.app",
+  messagingSenderId: "284678752365",
+  appId: "1:284678752365:web:2d16fa7c01dcb91c0e5764"
+  },
+  
+    // firebase: null,
   /* esempio:
   firebase: {
     apiKey: "AIza....",
@@ -21,7 +31,6 @@ export const CONFIG = {
     storageBucket: "calcetto-xxxx.firebasestorage.app",
     messagingSenderId: "1234567890",
     appId: "1:1234567890:web:abcdef",
-  },
   */
 
   // Gli admin entrano con "username" + password.
