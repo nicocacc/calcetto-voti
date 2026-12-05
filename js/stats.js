@@ -44,18 +44,22 @@ export function votingState(m) {
 
 /** Classifica della partita: [{pid, avg, votes:[...], team}] ordinata per media. */
 export function matchResults(m) {
-  if (m.imported) {
-    return participants(m)
-      .map((pid) => ({ pid, team: teamOf(m, pid), votes: [], avg: m.avgs?.[pid] ?? null, imported: true }))
-      .sort((a, b) => (b.avg ?? -1) - (a.avg ?? -1));
-  }
   const votes = matchVotes(m);
+  const useAvgs = m.imported || m.manual;
   return participants(m)
     .map((pid) => {
       const received = votes.map((v) => v.ratings?.[pid]).filter((x) => typeof x === "number");
-      return { pid, team: teamOf(m, pid), votes: received, avg: trimmedMean(received) };
+      const override = useAvgs && m.avgs && typeof m.avgs[pid] === "number" ? m.avgs[pid] : null;
+      return { pid, team: teamOf(m, pid), votes: received, avg: override ?? trimmedMean(received), imported: !!m.imported, manual: override != null };
     })
     .sort((a, b) => (b.avg ?? -1) - (a.avg ?? -1));
+}
+
+/** MVP: quello scelto dall'admin (o dall'Excel), altrimenti la media più alta. */
+export function mvpOf(m) {
+  if (m.mvp && participants(m).includes(m.mvp)) return m.mvp;
+  if (m.imported) return null;
+  return matchResults(m).find((r) => r.avg != null)?.pid ?? null;
 }
 
 export const sortedMatches = () =>
@@ -77,7 +81,7 @@ export function playerStats(pid) {
     const mine = res.find((r) => r.pid === pid);
     if (mine?.avg != null) {
       s.ratings.push({ matchId: m.id, date: m.date, avg: mine.avg });
-      if ((m.imported ? m.mvp : res[0].pid) === pid) s.mvp++;
+      if (mvpOf(m) === pid) s.mvp++;
     }
   }
   if (s.ratings.length) {

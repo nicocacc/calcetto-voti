@@ -12,6 +12,7 @@ export const db = {
   matches: [],
   votes: [],
   claims: [],   // [{id: playerId, uid}]
+  settings: {}, // { app: { intro } }
   uid: null,    // identità anonima di questo dispositivo
   admin: false,
   _listeners: [],
@@ -44,6 +45,7 @@ export async function initStore() {
 }
 
 export const savePlayer = (p) => impl.put("players", p);
+export const saveSettings = (s) => impl.put("settings", { ...(db.settings.app || {}), ...s, id: "app" });
 export const deletePlayer = (id) => impl.del("players", id);
 export const saveMatch = (m) => impl.put("matches", m);
 export const deleteMatch = async (id) => {
@@ -74,16 +76,17 @@ export const logout = () => impl.logout();
 function demoImpl() {
   const KEY = "calcetto-demo-v1";
   const persist = () =>
-    localStorage.setItem(KEY, JSON.stringify({ players: db.players, matches: db.matches, votes: db.votes, claims: db.claims }));
+    localStorage.setItem(KEY, JSON.stringify({ players: db.players, matches: db.matches, votes: db.votes, claims: db.claims, settings: db.settings }));
   return {
     async start() {
       const saved = JSON.parse(localStorage.getItem(KEY) || "null");
-      Object.assign(db, { claims: [] }, saved || seed());
+      Object.assign(db, { claims: [], settings: {} }, saved || seed());
       if (!saved) persist();
       db.uid = "demo-device";
       db.admin = sessionStorage.getItem("calcetto-admin") === "1";
     },
     async put(col, obj) {
+      if (col === "settings") { db.settings[obj.id] = obj; persist(); db._emit(); return; }
       const list = db[col];
       const i = list.findIndex((x) => x.id === obj.id);
       if (i >= 0) list[i] = obj; else list.push(obj);
@@ -189,6 +192,10 @@ async function firebaseImpl() {
           resolve(); db._emit();
         }, (err) => { console.error(col, err); reject(err); });
       })));
+      // impostazioni (intro): se le regole non le permettono ancora, si va avanti lo stesso
+      fs.onSnapshot(fs.collection(store, "settings"), (snap) => {
+        db.settings = Object.fromEntries(snap.docs.map((d) => [d.id, d.data()])); db._emit();
+      }, (err) => console.warn("settings", err.code));
       return Promise.all([authReady, data]);
     },
     put(col, obj) {

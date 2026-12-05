@@ -4,7 +4,7 @@
 
 export const CONFIG = {
   // Nome mostrato in alto nel sito
-  appName: "Calcetto del Giovedì",
+  appName: "New Magic App",
 
   // ---------------------------------------------------------------
   //  FIREBASE (database gratuito per condividere voti e partite)

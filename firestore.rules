@@ -22,6 +22,12 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // Impostazioni dell'app (es. tipo di intro): le legge chiunque, le cambia l'admin.
+    match /settings/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
     // Legame dispositivo <-> giocatore.
     // claims/{giocatore} = { uid }   devices/{uid} = { pid }
     // Si creano insieme, una volta sola: un dispositivo = un giocatore,

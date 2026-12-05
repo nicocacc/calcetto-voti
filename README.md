@@ -1,6 +1,22 @@
-# ⚽ Calcetto Voti
+# ⚽ New Magic App
 
-Sito per dare i voti ai compagni dopo ogni partita di calcetto, al posto del sondaggio + Excel.
+L'app del **FC New Magic Club** per dare i voti ai compagni dopo ogni partita di calcetto, al posto del sondaggio + Excel.
+
+## Installarla sul telefono
+
+Apri il sito, poi:
+- **iPhone (Safari):** tasto Condividi → **Aggiungi alla schermata Home**.
+- **Android (Chrome):** menu ⋮ → **Installa app** (o "Aggiungi a schermata Home").
+
+Compare l'icona col logo del club e il nome **New Magic App**, e si apre a tutto schermo come un'app.
+
+## Intro e tema
+
+- All'apertura parte un'**intro in pixel art** stile vecchio videogioco di calcio: la squadra in maglia stile Ajax con sponsor **Magic Bar**, il capitano alza la coppa, tutti esultano e poi si entra. In tribuna c'è il **Presidente Erroz**: toccalo. 🤫
+- L'admin sceglie per tutti, da **Admin → Schermata iniziale**: **Animata**, **Statica** (immagine ferma, si tocca "Entra") o **Nessuna**. L'intro parte una volta ogni volta che si apre l'app; "Salta" la chiude subito.
+- Il bottone in alto a destra cambia il **tema**: ◐ come il telefono, ☀ chiaro, ☾ scuro. Vale solo per quel dispositivo.
+
+
 
 - L'**admin** entra con username e password e carica la partita: squadre, gol, autogol e campi a piacere (durata, arbitro, quota campo…). L'accesso admin vale solo sul dispositivo dove l'hai fatto, e gli altri non vedono nemmeno la scheda Admin.
 - In home ci sono le **ultime 5 partite**.
@@ -123,6 +139,8 @@ Se manca un giocatore puoi aggiungerlo al volo dalla stessa schermata. Foto, ruo
 3. Toccano ogni compagno sul campo e scelgono il voto (da 1 a 10, anche col mezzo voto).
 4. Toccano **Invia voti**. Si può votare una volta sola per partita.
 
+**L'admin può correggere tutto, anche le partite passate:** apri la partita → **Modifica partita**. Puoi cambiare squadre, gol, autogol, risultato e campi personalizzati. In **Pagelle e MVP** spunta "Inserisco io le medie" per scrivere le medie a mano (sostituiscono quelle calcolate; lasciando vuoto resta la media dei voti) e scegli l'MVP. Per pubblicare subito le pagelle metti la votazione su **Chiusa**.
+
 **Se qualcuno sbaglia:** l'admin può **azzerare tutti i voti** della partita dalla sua pagina di modifica.
 
 **Se qualcuno cambia telefono o ha scelto il nome sbagliato:** Admin → tocca il giocatore (🔒 = già legato) → **Sblocca dispositivo**. Alla votazione dopo potrà scegliere di nuovo il nome.
@@ -166,6 +184,9 @@ js/store.js        salvataggio dati (Firebase oppure demo locale)
 js/stats.js        calcoli: medie, risultati, schede, controllo "pirla"
 data/storico.json  partite passate dall'Excel, da importare dall'area admin
 js/app.js          schermate e navigazione
+js/intro.js        intro in pixel art
+js/theme.js        tema chiaro / scuro / sistema
+manifest.webmanifest, sw.js, assets/   per installarla come app (icone e logo)
 firestore.rules    regole di sicurezza da copiare in Firebase
 ```
 

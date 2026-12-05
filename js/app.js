@@ -1,12 +1,14 @@
 import { CONFIG } from "./config.js";
 import {
-  db, initStore, uid, savePlayer, deletePlayer, saveMatch, deleteMatch, deleteVotes, addVote, login, logout,
+  db, initStore, uid, saveSettings, savePlayer, deletePlayer, saveMatch, deleteMatch, deleteVotes, addVote, login, logout,
   myPlayerId, isClaimed, claimPlayer, releaseClaim,
 } from "./store.js";
 import {
   ROLES, fmt, dn, participants, teamOf, statOf, playerById, score, votingState, matchResults, sortedMatches,
-  playerStats, cardTier, pirlaCheck, voteLabel,
+  playerStats, cardTier, pirlaCheck, voteLabel, mvpOf,
 } from "./stats.js";
+import { runIntro, introMode, setIntroModeLocal } from "./intro.js";
+import { themePref, cycleTheme, themeIcon } from "./theme.js";
 
 const $app = document.getElementById("app");
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -75,8 +77,9 @@ function layout(content, active = "") {
   const me = playerById(myPlayerId());
   return `
     <header class="topbar">
-      <a href="#/" class="brand"><span class="logo">⚽</span><span>${esc(CONFIG.appName)}</span></a>
+      <a href="#/" class="brand"><img class="logo" src="assets/logo.png" alt=""><span>${esc(CONFIG.appName)}</span></a>
       <div class="top-right">
+        <button class="theme-btn" id="theme-btn" title="Tema: ${themePref()}" aria-label="Cambia tema">${themeIcon()}</button>
         ${me ? `<a class="me-pill" href="#/player/${me.id}">${avatar(me, "#d4ff3a", "xs")}<span>${esc(dn(me))}</span></a>` : ""}
         ${db.admin ? `<a href="#/admin" class="admin-pill">ADMIN</a>` : ""}
       </div>
@@ -140,7 +143,7 @@ function heroMatch(m) {
   const s = score(m), vs = votingState(m);
   const me = myPlayerId();
   const canVote = vs.open && (!me || (teamOf(m, me) >= 0 && !vs.voted.has(me)));
-  const mvp = vs.resultsVisible ? (m.imported ? m.mvp : matchResults(m)[0]?.pid) : null;
+  const mvp = vs.resultsVisible ? mvpOf(m) : null;
   return `<a class="hero" href="#/match/${m.id}">
       <div class="hero-top"><span>${fmtDate(m.date, true)}${m.place ? " · " + esc(m.place) : ""}</span>${statusTag(m)}</div>
       <div class="hero-score">
@@ -204,7 +207,7 @@ function viewMatch(id) {
   if (vs.resultsVisible) {
     const res = matchResults(m);
     const rated = res.filter((r) => r.avg != null);
-    const mvpId = m.imported ? m.mvp : rated[0]?.pid;
+    const mvpId = mvpOf(m);
     const mvp = rated.find((r) => r.pid === mvpId);
     const flop = rated.length > 1 ? rated[rated.length - 1] : null;
     block = `
@@ -221,10 +224,10 @@ function viewMatch(id) {
           <details class="rank-row">
             <summary><span class="pos">${i + 1}</span>${avatar(p, m.teams[r.team].color)}
               <span class="rname">${esc(dn(p))}${r.pid === mvpId ? ` <em class="mvp-mini">MVP</em>` : ""}</span>
-              ${r.imported ? "" : `<span class="muted small">${r.votes.length} voti</span>`}
+              ${r.imported || r.manual ? "" : `<span class="muted small">${r.votes.length} voti</span>`}
               <span class="rate ${cardTier(r.avg)}">${fmt(r.avg, 2)}</span></summary>
             <div class="vote-list">
-              ${r.imported ? "" : `Voti ricevuti: ${r.votes.slice().sort((a, b) => a - b).map((v, j, a) =>
+              ${r.imported || r.manual ? (r.manual && !r.imported ? `<div class="muted small">Media inserita dall'admin.</div>` : "") : `Voti ricevuti: ${r.votes.slice().sort((a, b) => a - b).map((v, j, a) =>
                 `<span class="${a.length >= 3 && (j === 0 || j === a.length - 1) ? "cut" : ""}">${fmt(v)}</span>`).join(" ") || "nessuno"}
                 ${r.votes.length >= 3 ? `<div class="muted small">Barrati il voto più alto e il più basso, esclusi dalla media.</div>` : ""}`}
               <a href="#/player/${r.pid}">Apri la scheda →</a>
@@ -523,6 +526,13 @@ function viewAdmin() {
     ${sortedMatches().map((m) => { const s = score(m), vs = votingState(m); return `<a class="list-row" href="#/admin/match/${m.id}">
       <span>${fmtDate(m.date)} · ${esc(m.teams[0].name)} ${s[0]}-${s[1]} ${esc(m.teams[1].name)}</span>
       <span class="muted small">${m.imported ? "storico" : `${vs.voted.size}/${vs.parts.length} voti${m.status === "closed" ? " · chiusa" : ""}`}</span></a>`; }).join("") || `<p class="muted">Nessuna partita.</p>`}
+    <h2>Schermata iniziale</h2>
+    <div class="card">
+      <div class="segmented">${[["anim", "Animata"], ["static", "Statica"], ["off", "Nessuna"]].map(([k, l]) =>
+        `<button class="seg ${introMode() === k ? "on" : ""}" data-intro="${k}">${l}</button>`).join("")}</div>
+      <p class="muted small">Vale per tutti. L'intro parte una volta ogni volta che si apre l'app.</p>
+      <button class="btn ghost small" id="intro-preview">Guarda l'intro</button>
+    </div>
     <h2>Giocatori e dispositivi</h2>
     <p class="muted small">🔒 = giocatore già legato a un dispositivo.</p>
     <div class="chips">${[...db.players].sort(byName).map((p) => `<a class="chip" href="#/admin/player/${p.id}">${isClaimed(p.id) ? "🔒 " : ""}${esc(dn(p))}</a>`).join("")}</div>
@@ -598,6 +608,19 @@ function viewMatchEdit(id) {
         <input data-extra="${i}|value" value="${esc(x.value)}" placeholder="Valore"><button type="button" class="btn ghost" data-extra-del="${i}">✕</button></div>`).join("")}
       <button type="button" class="btn ghost small" id="extra-add">+ Aggiungi campo</button>
       <label>Note<textarea data-f="notes" rows="3">${esc(m.notes)}</textarea></label>
+    </div>
+
+    <h2>Pagelle e MVP</h2>
+    <div class="form card">
+      <label class="check"><input type="checkbox" id="manual-avgs" ${m.imported || m.manual ? "checked" : ""} ${m.imported ? "disabled" : ""}> Inserisco io le medie${m.imported ? " (partita dallo storico)" : ""}</label>
+      ${m.imported || m.manual ? `<p class="muted small">Le medie che scrivi qui sostituiscono quelle calcolate dai voti. Lascia vuoto per usare quella calcolata.</p>
+        <div class="avg-grid">${participants(m).map((pid) => {
+          const calc = matchResults({ ...m, manual: false, imported: false }).find((r) => r.pid === pid)?.avg;
+          return `<label>${esc(dn(playerById(pid)))}<input type="number" inputmode="decimal" min="1" max="10" step="0.01" data-avg="${pid}"
+            value="${m.avgs?.[pid] ?? ""}" placeholder="${calc != null ? fmt(calc, 2).replace(",", ".") : "–"}"></label>`;
+        }).join("")}</div>` : ""}
+      <label>MVP<select data-f="mvp"><option value="">${m.imported ? "Nessuno" : "Automatico (media più alta)"}</option>
+        ${participants(m).map((pid) => `<option value="${pid}" ${m.mvp === pid ? "selected" : ""}>${esc(dn(playerById(pid)))}</option>`).join("")}</select></label>
     </div>
 
     ${m.imported ? "" : `<h2>Votazione</h2>
@@ -688,6 +711,7 @@ $app.addEventListener("click", async (e) => {
   if (!el) return;
   const r = route();
 
+  if (el.id === "theme-btn") { const t = cycleTheme(); toast({ system: "Tema: come il telefono", light: "Tema chiaro", dark: "Tema scuro" }[t]); return rerender(); }
   if (el.dataset.who) return chooseIdentity(r[1], el.dataset.who);
   if (el.dataset.rank) { rankBy = el.dataset.rank; return rerender(); }
 
@@ -697,6 +721,12 @@ $app.addEventListener("click", async (e) => {
     if (el.id === "send-vote") return submitVote(m, r[3]);
   }
 
+  if (el.dataset.intro) {
+    setIntroModeLocal(el.dataset.intro);
+    try { await saveSettings({ intro: el.dataset.intro }); toast("Intro aggiornata"); } catch (err) { toast("Errore: " + err.message, "err"); }
+    return rerender();
+  }
+  if (el.id === "intro-preview") return runIntro(introMode() === "off" ? "anim" : introMode());
   if (el.id === "logout") { await logout(); toast("Sei uscito da admin"); return go("#/"); }
   if (el.id === "do-import") {
     el.disabled = true; el.textContent = "Importo…";
@@ -776,6 +806,12 @@ $app.addEventListener("input", (e) => {
 
 $app.addEventListener("change", async (e) => {
   const t = e.target;
+  if (t.id === "manual-avgs" && mDraft) { mDraft.manual = t.checked; if (t.checked) { mDraft.avgs = mDraft.avgs || {}; mDraft.status = "closed"; } rerender(); }
+  if (t.dataset.avg && mDraft) {
+    mDraft.avgs = mDraft.avgs || {};
+    if (t.value === "") delete mDraft.avgs[t.dataset.avg];
+    else mDraft.avgs[t.dataset.avg] = Math.min(10, Math.max(1, Math.round(parseFloat(t.value.replace(",", ".")) * 100) / 100));
+  }
   if (t.id === "manual-score" && mDraft) { mDraft.score = t.checked ? score({ ...mDraft, score: null }) : null; rerender(); }
   if (t.id === "photo" && pDraft && t.files[0]) {
     try { pDraft.photo = await resizeImage(t.files[0]); rerender(); } catch { toast("Immagine non valida", "err"); }
@@ -792,6 +828,11 @@ $app.addEventListener("submit", async (e) => {
 
 // --------------------------------------------------------------- AVVIO
 document.title = CONFIG.appName;
+if (!sessionStorage.getItem("nm-intro-done")) {
+  sessionStorage.setItem("nm-intro-done", "1");
+  runIntro(introMode());
+}
+db.onChange(() => { const m = db.settings?.app?.intro; if (m && m !== introMode()) setIntroModeLocal(m); });
 initStore().then(render).catch((err) => {
   console.error(err);
   const anon = /admin-restricted-operation|operation-not-allowed/.test((err.code || "") + err.message);
