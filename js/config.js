@@ -1,0 +1,48 @@
+// =====================================================================
+//  CONFIGURAZIONE — l'unico file che devi modificare (vedi README.md)
+// =====================================================================
+
+export const CONFIG = {
+  // Nome mostrato in alto nel sito
+  appName: "Calcetto del Giovedì",
+
+  // ---------------------------------------------------------------
+  //  FIREBASE (database gratuito per condividere voti e partite)
+  //  Lascia `firebase: null` per usare la MODALITÀ DEMO: i dati restano
+  //  solo nel browser di chi usa il sito (utile per provarlo).
+  //  Incolla qui l'oggetto `firebaseConfig` preso dalla console Firebase.
+  // ---------------------------------------------------------------
+  firebase: null,
+  /* esempio:
+  firebase: {
+    apiKey: "AIza....",
+    authDomain: "calcetto-xxxx.firebaseapp.com",
+    projectId: "calcetto-xxxx",
+    storageBucket: "calcetto-xxxx.firebasestorage.app",
+    messagingSenderId: "1234567890",
+    appId: "1:1234567890:web:abcdef",
+  },
+  */
+
+  // Gli admin entrano con "username" + password.
+  // Con Firebase, lo username diventa l'email `username@<adminEmailDomain>`
+  // (es. "admin" -> "admin@calcetto.app"). Crea quell'utente in Firebase > Authentication.
+  adminEmailDomain: "calcetto.app",
+
+  // Credenziali admin della sola MODALITÀ DEMO (ignorate con Firebase)
+  demoAdmin: { username: "admin", password: "calcetto" },
+
+  // Quante partite mostrare in home
+  recentMatches: 5,
+
+  // Scala voti
+  vote: { min: 1, max: 10, step: 0.5 },
+
+  // Regole dell'alert "Ehi, non fare il pirla"
+  pirla: {
+    lowVote: 3,        // un voto <= di questo è sospetto
+    highVote: 10,      // un voto >= di questo è sospetto
+    maxSpread: 5,      // differenza max-min oltre la quale è sospetto
+    sameVotesMin: 4,   // tutti voti identici con almeno N giocatori = sospetto
+  },
+};

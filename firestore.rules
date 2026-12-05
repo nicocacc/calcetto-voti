@@ -1,0 +1,42 @@
+rules_version = '2';
+// Regole di sicurezza Firestore per il sito voti calcetto.
+// Copia tutto questo file in Firebase > Firestore Database > Regole > Pubblica.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ⚠️ Metti qui le email degli admin (stesse create in Authentication).
+    // Lo username "admin" corrisponde a "admin@calcetto.app".
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email in ['admin@calcetto.app'];
+    }
+
+    // Tutti possono leggere; solo gli admin scrivono giocatori e partite.
+    match /players/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /matches/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Voti: chiunque può CREARE il proprio voto (una volta sola),
+    // solo se la votazione è aperta e chi vota ha giocato la partita.
+    // Nessuno può modificarlo; solo l'admin può cancellarlo.
+    match /votes/{voteId} {
+      allow read: if true;
+      allow create: if
+        voteId == request.resource.data.matchId + '_' + request.resource.data.voterId
+        && request.resource.data.keys().hasOnly(['matchId', 'voterId', 'ratings', 'createdAt'])
+        && request.resource.data.ratings is map
+        && !(request.resource.data.voterId in request.resource.data.ratings)
+        && exists(/databases/$(database)/documents/matches/$(request.resource.data.matchId))
+        && get(/databases/$(database)/documents/matches/$(request.resource.data.matchId)).data.status == 'open'
+        && (request.resource.data.voterId in get(/databases/$(database)/documents/matches/$(request.resource.data.matchId)).data.teams[0].players
+            || request.resource.data.voterId in get(/databases/$(database)/documents/matches/$(request.resource.data.matchId)).data.teams[1].players);
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+  }
+}

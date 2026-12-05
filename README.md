@@ -1,0 +1,160 @@
+# ⚽ Calcetto Voti
+
+Sito per dare i voti ai compagni dopo ogni partita di calcetto, al posto del sondaggio + Excel.
+
+- L'**admin** entra con username e password e carica la partita: squadre, gol, autogol, assist e campi a piacere (durata, arbitro, quota campo…).
+- In home ci sono le **ultime 5 partite**.
+- Ogni giocatore apre la partita, sceglie il suo nome in **"Chi sei?"** e vota gli altri (non se stesso) toccandoli su un **campo da calcio**.
+- Se mette voti a caso (es. 1 e 10, o tutti uguali) esce **"Ehi, non fare il pirla!"**.
+- Quando **hanno votato tutti** compaiono le **pagelle finali**: media togliendo il voto più alto e il più basso, MVP e "Bidone d'oro".
+- Ogni giocatore ha una **scheda stile figurina** (oro, argento, bronzo in base alla media) che si aggiorna da sola con voti, gol, assist, presenze, vittorie e MVP. L'admin può modificare nome, soprannome, foto, ruolo, numero, piede e descrizione.
+
+Il sito è fatto solo di file statici (HTML, CSS e JavaScript), senza installare nulla e senza build: va bene per **GitHub Pages**.
+
+---
+
+## Come funziona il calcolo
+
+Per ogni giocatore di una partita si prendono tutti i voti ricevuti, si **scartano il più alto e il più basso** (se i voti sono almeno 3) e si fa la media dei restanti. Nella pagella puoi aprire ogni giocatore e vedere i voti ricevuti in forma anonima, con quelli scartati barrati.
+
+La media che compare sulla scheda è la media delle medie di tutte le partite con risultati pubblicati.
+
+I risultati si sbloccano quando hanno votato **tutti** i giocatori della partita. Se qualcuno non vota, l'admin può mettere la votazione su **"Chiusa"** e i risultati compaiono subito.
+
+---
+
+## Perché serve Firebase (e perché è gratis)
+
+GitHub Pages pubblica solo file statici: non può salvare i voti di dieci persone diverse. Serve un piccolo database online. Ho scelto **Firebase (Google)**, piano gratuito **Spark**:
+
+- non serve la carta di credito;
+- non c'è niente da programmare: copi due cose nel sito e basta;
+- il limite gratuito (50.000 letture e 20.000 scritture al giorno) è molto più di quanto serve a un gruppo di calcetto;
+- le foto sono ridotte e salvate direttamente nel database, quindi non serve Firebase Storage, che è a pagamento.
+
+**Senza Firebase il sito funziona in modalità demo.** I dati restano solo nel browser di chi lo usa: va bene per provarlo, non per votare davvero in gruppo. In demo l'admin è `admin` con password `calcetto`.
+
+---
+
+## Setup (circa 10 minuti, una volta sola)
+
+### 1. Crea il progetto Firebase
+
+1. Vai su <https://console.firebase.google.com> ed entra con un account Google.
+2. Clicca **Crea un progetto**, chiamalo per esempio `calcetto` e disattiva Google Analytics, che non serve.
+3. Nella pagina del progetto clicca l'icona **`</>` (Web)** per aggiungere un'app web. Il nome è libero e **non** serve spuntare Firebase Hosting.
+4. Firebase ti mostra un blocco `const firebaseConfig = { ... }`. **Copia il contenuto fra le graffe.**
+
+### 2. Attiva il database
+
+1. Nel menu a sinistra apri **Build → Firestore Database → Crea database**.
+2. Scegli una località europea (es. `europe-west`) e avvia in **modalità produzione**.
+3. Apri la scheda **Regole**, cancella tutto, incolla il contenuto del file [`firestore.rules`](firestore.rules) di questo repository e clicca **Pubblica**.
+
+### 3. Crea l'utente admin
+
+1. Apri **Build → Authentication → Inizia**.
+2. Nella scheda **Metodo di accesso** abilita **Email/password**.
+3. Nella scheda **Utenti** clicca **Aggiungi utente**:
+   - email: `admin@calcetto.app` (non serve che esista davvero);
+   - password: quella che vuoi.
+4. Sul sito entrerai con username **`admin`** e quella password. Il sito aggiunge da solo `@calcetto.app`.
+
+Per avere **più admin** crea altri utenti, per esempio `nick@calcetto.app`, e aggiungi la loro email nella lista dentro `firestore.rules`:
+
+```
+request.auth.token.email in ['admin@calcetto.app', 'nick@calcetto.app'];
+```
+
+Poi ripubblica le regole.
+
+### 4. Collega il sito a Firebase
+
+Apri [`js/config.js`](js/config.js) (su GitHub basta la matita ✏️ per modificarlo) e sostituisci `firebase: null,` con i dati copiati al punto 1:
+
+```js
+firebase: {
+  apiKey: "AIza...",
+  authDomain: "calcetto-xxxx.firebaseapp.com",
+  projectId: "calcetto-xxxx",
+  storageBucket: "calcetto-xxxx.firebasestorage.app",
+  messagingSenderId: "1234567890",
+  appId: "1:1234567890:web:abcdef",
+},
+```
+
+Salva con **Commit changes**. Questi dati possono stare in un repository pubblico: per Firebase non sono segreti, e la sicurezza la fanno le regole del punto 2.
+
+### 5. Pubblica su GitHub Pages
+
+1. Su GitHub, in **Settings → General → Danger Zone → Change visibility**, rendi il repository **pubblico**. GitHub Pages è gratis solo per i repository pubblici; con GitHub Pro funziona anche da privato.
+2. Vai in **Settings → Pages**.
+3. In **Source** scegli **Deploy from a branch**, poi branch **`main`** e cartella **`/ (root)`**, e salva.
+4. Dopo un minuto circa il sito è online su **`https://nicocacc.github.io/calcetto-voti/`**.
+
+Ogni modifica salvata su `main` si ripubblica da sola.
+
+---
+
+## Uso di tutti i giorni
+
+**Admin, dopo la partita:**
+1. Apri **Admin**, entra e clicca **+ Nuova partita**.
+2. Metti data, ora e campo, poi assegna ogni giocatore a una squadra con i pulsanti accanto al nome.
+3. Usa i contatori − / + per ⚽ gol, 👟 assist e 🔴 autogol. Il risultato si calcola da solo, contando anche gli autogol per l'altra squadra; se serve puoi scriverlo a mano.
+4. Se vuoi aggiungi **campi personalizzati** e note, poi clicca **Salva**.
+5. Manda il link della partita nel gruppo WhatsApp.
+
+Se manca un giocatore puoi aggiungerlo al volo dalla stessa schermata. Foto, ruolo e gli altri dati li sistemi dopo da **Admin → Giocatori**.
+
+**Giocatori:**
+1. Aprono il link oppure la home e toccano la partita.
+2. Toccano **Vota ora**, poi il proprio nome in **Chi sei?**.
+3. Toccano ogni compagno sul campo e scelgono il voto (da 1 a 10, anche col mezzo voto).
+4. Toccano **Invia voti**. Si può votare una volta sola per partita.
+
+**Se qualcuno sbaglia:** l'admin può **azzerare tutti i voti** della partita dalla sua pagina di modifica.
+
+---
+
+## Impostazioni (`js/config.js`)
+
+| Voce | A cosa serve |
+|---|---|
+| `appName` | Nome in alto nel sito |
+| `firebase` | Collegamento al database (vedi setup) |
+| `adminEmailDomain` | Dominio aggiunto allo username admin (`admin` → `admin@calcetto.app`) |
+| `demoAdmin` | Username e password della sola modalità demo |
+| `recentMatches` | Quante partite mostrare in home (5) |
+| `vote` | Voto minimo, massimo e passo (1, 10, 0.5) |
+| `pirla.lowVote` / `highVote` | Voti sotto/sopra cui scatta l'alert (3 e 10) |
+| `pirla.maxSpread` | Differenza massima tra il voto più alto e il più basso prima dell'alert (5) |
+| `pirla.sameVotesMin` | Alert se dai a tutti lo stesso voto, con almeno N giocatori da votare (4) |
+
+L'alert "non fare il pirla" avvisa ma non blocca: chi è sicuro del voto può confermare.
+
+---
+
+## Limiti da sapere
+
+- **"Chi sei?" si basa sulla fiducia**: non c'è una password per ogni giocatore, quindi in teoria uno potrebbe votare al posto di un altro. Chi ha già votato però è bloccato, e se succede l'admin azzera i voti.
+- Le schede dei giocatori le modifica solo l'admin, così nessuno può cambiare la foto degli altri.
+- I voti sono anonimi nel sito, ma l'admin li vede nel database Firebase.
+
+---
+
+## Struttura dei file
+
+```
+index.html         pagina unica
+css/style.css      grafica
+js/config.js       ⚙️ impostazioni (l'unico file da toccare)
+js/store.js        salvataggio dati (Firebase oppure demo locale)
+js/stats.js        calcoli: medie, risultati, schede, controllo "pirla"
+js/app.js          schermate e navigazione
+firestore.rules    regole di sicurezza da copiare in Firebase
+```
+
+Per provarlo sul computer: `python3 -m http.server` nella cartella, poi apri <http://localhost:8000>.
+
+**Se compare "Impossibile collegarsi al database"**, controlla che `js/config.js` sia copiato bene e che le regole siano pubblicate. Se l'errore parla di `firebasejs`, in `js/store.js` cambia il numero di versione nella riga `const FB = ".../firebasejs/13.4.0/"` con una versione recente (la trovi su <https://firebase.google.com/support/release-notes/js>).
