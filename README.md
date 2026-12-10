@@ -29,6 +29,7 @@ Compare l'icona col logo del club e il nome **New Magic App**, e si apre a tutto
 - Quando **hanno votato tutti** compaiono le **pagelle finali**: media togliendo il voto più alto e il più basso, MVP e "Bidone d'oro".
 - Ogni giocatore ha una **scheda stile figurina** (oro da 8 in su, argento da 7,2, bronzo sotto) che si aggiorna da sola con voti, gol, autogol, presenze, vittorie e MVP. Nel sito si vede il **soprannome**.
 - **Ognuno personalizza la propria carta:** dalla scheda Giocatori tocca **Personalizza la tua carta** (o apri la tua carta e tocca **Modifica la mia carta**) e cambia nome, soprannome, foto, ruolo, numero, piede e descrizione. Si può modificare solo la carta del giocatore legato al proprio telefono. Chi non ha ancora votato apre la sua carta e tocca **È la mia carta** per legare il telefono. Voti, gol e statistiche non si possono toccare. L'admin può modificare tutte le carte.
+- **Classifiche automatiche** (scheda Classifica): media voto, vittorie, % vittorie (minimo 3 presenze), sconfitte, pareggi, serie di vittorie di fila (la più lunga e quella in corso), gol, MVP, presenze e autogol. Si aggiornano da sole dopo ogni partita; a pari merito stessa posizione.
 - Lo **storico dall'Excel** (partite da settembre a novembre 2026) si importa con un pulsante dall'area admin.
 
 Il sito è fatto solo di file statici (HTML, CSS e JavaScript), senza installare nulla e senza build: va bene per **GitHub Pages**.

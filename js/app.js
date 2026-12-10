@@ -465,21 +465,46 @@ function viewPlayer(id) {
 
 // --------------------------------------------------------------- CLASSIFICA
 let rankBy = "avg";
+// Classifiche: tutte calcolate in automatico dalle partite (risultato, gol, pagelle).
+const pct = (a, b) => (b ? Math.round((a / b) * 100) + "%" : "–");
+const col = (label, key) => [label, (s) => s[key]];
+const PG = col("PG", "played"), V = col("V", "wins"), N = col("N", "draws"), Ps = col("P", "losses");
+const GOL = col("Gol", "goals"), MVP = col("MVP", "mvp"), AUT = col("Aut", "ownGoals"), PV = ["%V", (s) => pct(s.wins, s.played)];
+const RANKS = {
+  avg: { label: "Media", short: "Media", main: (s) => s.avg, show: (s) => fmt(s.avg, 2), cols: [PG, GOL, V, MVP], need: (s) => s.avg != null,
+    note: "La media di ogni partita esclude il voto più alto e il più basso. La media generale è la media delle partite con le pagelle uscite." },
+  wins: { label: "Vittorie", short: "V", main: (s) => s.wins, cols: [PG, N, Ps, PV] },
+  winrate: { label: "% Vittorie", short: "%V", main: (s) => s.wins / s.played, show: (s) => pct(s.wins, s.played), cols: [PG, V, N, Ps],
+    need: (s) => s.played >= 3, note: "Solo chi ha almeno 3 presenze." },
+  losses: { label: "Sconfitte", short: "P", main: (s) => s.losses, cols: [PG, V, N, ["%P", (s) => pct(s.losses, s.played)]] },
+  draws: { label: "Pareggi", short: "N", main: (s) => s.draws, cols: [PG, V, Ps, PV] },
+  streak: { label: "Serie vittorie", short: "Serie", main: (s) => s.bestStreak, cols: [col("Ora", "curStreak"), PG, V, PV],
+    note: "Serie = più vittorie di fila. «Ora» è la serie ancora in corso." },
+  goals: { label: "Gol", short: "Gol", main: (s) => s.goals, cols: [PG, ["G/P", (s) => (s.played ? fmt(s.goals / s.played, 1) : "–")], AUT, MVP] },
+  mvp: { label: "MVP", short: "MVP", main: (s) => s.mvp, cols: [PG, ["Med", (s) => fmt(s.avg, 1)], GOL, V] },
+  played: { label: "Presenze", short: "PG", main: (s) => s.played, cols: [V, N, Ps, GOL] },
+  ownGoals: { label: "Autogol", short: "Aut", main: (s) => s.ownGoals, cols: [PG, GOL, V, Ps] },
+};
 function viewRanking() {
-  const rows = db.players.map((p) => ({ p, st: playerStats(p.id) })).filter((r) => r.st.played);
-  const key = { avg: (r) => r.st.avg ?? -1, goals: (r) => r.st.goals, ownGoals: (r) => r.st.ownGoals, mvp: (r) => r.st.mvp, played: (r) => r.st.played };
-  rows.sort((a, b) => key[rankBy](b) - key[rankBy](a) || (b.st.avg ?? 0) - (a.st.avg ?? 0));
-  const opt = (k, l) => `<button class="seg ${rankBy === k ? "on" : ""}" data-rank="${k}">${l}</button>`;
+  const R = RANKS[rankBy] || RANKS.avg;
+  const rows = db.players.map((p) => ({ p, st: playerStats(p.id) })).filter((r) => r.st.played && (!R.need || R.need(r.st)));
+  rows.forEach((r) => { r.v = R.main(r.st) ?? -1; });
+  rows.sort((a, b) => b.v - a.v || (b.st.avg ?? 0) - (a.st.avg ?? 0) || byName(a.p, b.p));
+  const pos = (r) => 1 + rows.filter((x) => x.v > r.v).length; // a pari merito stessa posizione
+  const opt = (k) => `<button class="seg ${rankBy === k ? "on" : ""}" data-rank="${k}">${RANKS[k].label}</button>`;
+  const main = (r) => rankBy === "avg"
+    ? `<b class="rate ${cardTier(r.st.avg)}">${fmt(r.st.avg, 2)}</b>`
+    : `<b class="mainv">${R.show ? R.show(r.st) : R.main(r.st)}</b>`;
   return layout(`
     <h1>Classifica</h1>
-    <div class="segmented">${opt("avg", "Media")}${opt("goals", "Gol")}${opt("mvp", "MVP")}${opt("played", "Presenze")}${opt("ownGoals", "Autogol")}</div>
+    <div class="segmented wrap">${Object.keys(RANKS).map(opt).join("")}</div>
     <div class="ltable">
-      <div class="lrow lhead"><span>#</span><span>Giocatore</span><span>Media</span><span>PG</span><span>Gol</span><span>Aut</span><span>MVP</span></div>
-      ${rows.map((r, i) => `<a class="lrow" href="#/player/${r.p.id}"><span class="pos">${i + 1}</span><span class="tp">${avatar(r.p, "#163326", "sm")}<span>${esc(dn(r.p))}</span></span>
-        <span><b class="rate ${cardTier(r.st.avg)}">${fmt(r.st.avg, 2)}</b></span><span>${r.st.played}</span><span>${r.st.goals}</span><span>${r.st.ownGoals}</span><span>${r.st.mvp}</span></a>`).join("")}
+      <div class="lrow lhead"><span>#</span><span>Giocatore</span><span>${R.short}</span>${R.cols.map(([l]) => `<span>${l}</span>`).join("")}</div>
+      ${rows.map((r) => `<a class="lrow" href="#/player/${r.p.id}"><span class="pos">${pos(r)}</span><span class="tp">${avatar(r.p, "#163326", "sm")}<span>${esc(dn(r.p))}</span></span>
+        <span>${main(r)}</span>${R.cols.map(([, f]) => `<span>${f(r.st)}</span>`).join("")}</a>`).join("")}
     </div>
     ${rows.length ? "" : `<div class="empty">Ancora nessun dato.</div>`}
-    <p class="muted small">La media di ogni partita esclude il voto più alto e il più basso. La media generale è la media delle partite con le pagelle uscite.</p>
+    <p class="muted small">Si aggiorna da sola dopo ogni partita. ${R.note || ""}</p>
   `, "ranking");
 }
 

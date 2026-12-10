@@ -285,16 +285,19 @@ a.chip { color: var(--text); }
 
 /* ---------- classifica */
 .segmented { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 12px; padding-bottom: 2px; scrollbar-width: none; }
-.seg { background: var(--panel); color: var(--muted); border: 1px solid var(--line); border-radius: 99px; padding: 8px 14px; font: 700 .85rem var(--body); cursor: pointer; white-space: nowrap; }
+.seg { background: var(--panel); color: var(--muted); border: 1px solid var(--line); border-radius: 99px; padding: 8px 14px; font: 700 .85rem var(--body); cursor: pointer; white-space: nowrap; flex: none; }
+.segmented.wrap { flex-wrap: wrap; overflow: visible; }
+.segmented.wrap .seg { padding: 7px 12px; font-size: .8rem; }
 .seg.on { background: var(--lime); color: #0b1a00; border-color: var(--lime); }
 .ltable { display: flex; flex-direction: column; gap: 4px; }
-.lrow { display: grid; grid-template-columns: 22px minmax(0, 1fr) 58px 28px 32px 30px 32px; gap: 6px; align-items: center; padding: 8px 10px; border-radius: 14px;
+.lrow { display: grid; grid-template-columns: 22px minmax(0, 1fr) 58px repeat(4, 36px); gap: 6px; align-items: center; padding: 8px 10px; border-radius: 14px;
   background: var(--panel); color: var(--text); font-size: .88rem; text-align: center; }
 .lrow > :nth-child(2) { text-align: left; }
 .lhead { background: none; color: var(--muted); font-size: .7rem; font-weight: 700; text-transform: uppercase; padding-block: 2px; }
 .tp { display: flex; align-items: center; gap: 8px; font-weight: 700; }
 .tp span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lrow .rate { min-width: 0; width: 100%; padding: 5px 2px; font-size: .95rem; }
+.lrow .mainv { display: block; width: 100%; padding: 4px 2px; border-radius: 10px; background: var(--lime); color: #0b1a00; font: 800 1.05rem/1.2 var(--display); text-align: center; }
 
 /* ---------- admin */
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 16px; margin-bottom: 12px; }
@@ -340,7 +343,7 @@ input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--lime); } i
   .card-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
   .pc-photo { width: 84px; height: 84px; }
   .stat-grid b { font-size: 1.25rem; }
-  .lrow { grid-template-columns: 18px minmax(0, 1fr) 50px 22px 26px 22px 26px; gap: 4px; font-size: .82rem; padding: 8px; }
+  .lrow { grid-template-columns: 18px minmax(0, 1fr) 48px repeat(4, 31px); gap: 4px; font-size: .82rem; padding: 8px; }
   .tp .avatar { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

@@ -67,7 +67,7 @@ export const sortedMatches = () =>
 
 /** Scheda giocatore: presenze, gol, assist, media voto, MVP, ultimi voti. */
 export function playerStats(pid) {
-  const s = { played: 0, goals: 0, ownGoals: 0, wins: 0, draws: 0, losses: 0, mvp: 0, ratings: [], avg: null, best: null };
+  const s = { played: 0, goals: 0, ownGoals: 0, wins: 0, draws: 0, losses: 0, mvp: 0, ratings: [], avg: null, best: null, curStreak: 0, bestStreak: 0 };
   for (const m of sortedMatches().reverse()) {
     const t = teamOf(m, pid);
     if (t < 0) continue;
@@ -76,6 +76,9 @@ export function playerStats(pid) {
     s.goals += +st.goals || 0; s.ownGoals += +st.ownGoals || 0;
     const sc = score(m);
     if (sc[t] > sc[1 - t]) s.wins++; else if (sc[t] < sc[1 - t]) s.losses++; else s.draws++;
+    // serie di vittorie di fila (dalla più vecchia alla più recente)
+    s.curStreak = sc[t] > sc[1 - t] ? s.curStreak + 1 : 0;
+    s.bestStreak = Math.max(s.bestStreak, s.curStreak);
     if (!votingState(m).resultsVisible) continue;
     const res = matchResults(m);
     const mine = res.find((r) => r.pid === pid);
