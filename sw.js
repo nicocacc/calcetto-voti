@@ -1,6 +1,6 @@
 // Service worker minimo: rende l'app installabile e la apre anche con rete lenta.
 // Sempre prima la rete (così gli aggiornamenti arrivano subito), cache solo come riserva.
-const CACHE = "newmagic-v5";
+const CACHE = "newmagic-v6";
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(
   caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())

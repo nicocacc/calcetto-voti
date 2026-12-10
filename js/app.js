@@ -302,6 +302,16 @@ async function chooseIdentity(matchId, pid) {
   catch (e) { toast(e.message, "err"); }
 }
 
+async function claimCard(pid) {
+  const p = playerById(pid);
+  const ok = await modal(`<div class="big-emoji">📱</div><h2 class="center">Sei davvero ${esc(dn(p))}?</h2>
+    <p class="center">Questo dispositivo sarà legato a <b>${esc(dn(p))}</b>: potrai personalizzare la tua carta e votare solo come ${esc(dn(p))}. Per cambiarlo servirà l'admin.</p>`,
+    [{ label: "No, indietro", cls: "ghost", value: false }, { label: `Sì, sono ${dn(p)}`, cls: "primary", value: true }]);
+  if (!ok) return;
+  try { await claimPlayer(pid); go(`#/player/${pid}/edit`); }
+  catch (e) { toast(e.message, "err"); }
+}
+
 // --------------------------------------------------------------- VOTO
 let voteDraft = { key: "", ratings: {} };
 function viewVote(id, voterId) {
@@ -400,6 +410,9 @@ function viewPlayers() {
   const list = [...db.players].sort((a, b) => (playerStats(b.id).avg ?? 0) - (playerStats(a.id).avg ?? 0) || byName(a, b));
   return layout(`
     <div class="sec-head"><h1>Giocatori</h1>${db.admin ? `<a class="btn ghost small" href="#/admin/player/new">+ Nuovo</a>` : ""}</div>
+    ${playerById(myPlayerId())
+      ? `<a class="self-cta" href="#/player/${myPlayerId()}/edit"><span>✏️</span><span><b>Personalizza la tua carta</b><small>Nome, foto, ruolo, numero, piede e descrizione</small></span></a>`
+      : `<p class="small muted">Per personalizzare la tua carta aprila e tocca <b>È la mia carta</b>.</p>`}
     <div class="card-grid">${list.map((p) => playerCard(p)).join("") || `<div class="empty">Nessun giocatore.</div>`}</div>
   `, "players");
 }
@@ -418,7 +431,11 @@ function viewPlayer(id) {
         ${p.nickname && p.nickname !== p.name ? `<div class="muted">${esc(p.name)}</div>` : ""}
         <div class="small">${ROLES[p.role] || ""}${p.foot ? " · piede " + esc(p.foot.toLowerCase()) : ""}</div>
         ${p.bio ? `<p class="notes">${esc(p.bio)}</p>` : ""}
-        ${db.admin ? `<a class="btn ghost small" href="#/admin/player/${id}">Modifica scheda</a>` : ""}
+        <div class="pactions">
+          ${myPlayerId() === id ? `<a class="btn primary small" href="#/player/${id}/edit">✏️ Modifica la mia carta</a>` : ""}
+          ${!myPlayerId() && !isClaimed(id) ? `<button type="button" class="btn ghost small" id="claim-card" data-pid="${id}">È la mia carta</button>` : ""}
+          ${db.admin ? `<a class="btn ghost small" href="#/admin/player/${id}">Modifica scheda (admin)</a>` : ""}
+        </div>
       </div>
     </div>
     <div class="stat-grid">
@@ -643,42 +660,46 @@ function viewMatchEdit(id) {
 
 // ---- editor giocatore
 let pDraft = null;
-function viewPlayerEdit(id) {
-  if (!db.admin) { setTimeout(() => go("#/admin")); return ""; }
-  if (!pDraft || pDraft._for !== id) {
+// Campi che ognuno può cambiare sulla propria carta (gli stessi ammessi da firestore.rules).
+const SELF_KEYS = ["name", "nickname", "photo", "photoAt", "role", "number", "foot", "bio"];
+function viewPlayerEdit(id, self = false) {
+  if (self ? myPlayerId() !== id || !playerById(id) : !db.admin) { setTimeout(() => go(self ? `#/player/${id}` : "#/admin")); return ""; }
+  const key = (self ? "me:" : "") + id;
+  if (!pDraft || pDraft._for !== key) {
     const ex = playerById(id);
     pDraft = ex ? { ...ex } : { id: uid(), name: "", nickname: "", role: "CEN", number: "", foot: "Destro", photo: "", bio: "" };
-    pDraft._for = id;
+    pDraft._for = key;
   }
   const p = pDraft, exists = !!playerById(id);
   return layout(`
-    <a href="#/admin" class="back">← Admin</a>
-    <h1>${exists ? "Modifica giocatore" : "Nuovo giocatore"}</h1>
+    ${self ? `<a href="#/player/${id}" class="back">← La mia carta</a>` : `<a href="#/admin" class="back">← Admin</a>`}
+    <h1>${self ? "La mia carta" : exists ? "Modifica giocatore" : "Nuovo giocatore"}</h1>
+    ${self ? `<p class="muted">Personalizzala come vuoi: le modifiche si vedono subito sulla figurina e nella schermata iniziale. Voti, gol e statistiche restano quelli delle partite.</p>` : ""}
     <div class="form card">
       <div class="photo-edit">${avatar(p, "#163326", "xl")}
         <div><label class="btn small">Carica foto<input type="file" accept="image/*" id="photo" hidden></label>
         ${p.photo ? `<button type="button" class="btn ghost small" id="photo-del">Rimuovi</button>` : ""}</div></div>
-      <label>Nome e cognome<input data-p="name" value="${esc(p.name)}" required></label>
-      <label>Soprannome (è il nome mostrato nel sito)<input data-p="nickname" value="${esc(p.nickname)}"></label>
+      <label>Nome e cognome<input data-p="name" value="${esc(p.name)}" maxlength="60" required></label>
+      <label>Soprannome (è il nome mostrato nel sito)<input data-p="nickname" value="${esc(p.nickname)}" maxlength="24"></label>
       <div class="grid2">
         <label>Ruolo<select data-p="role">${Object.entries(ROLES).map(([k, v]) => `<option value="${k}" ${p.role === k ? "selected" : ""}>${v}</option>`).join("")}</select></label>
         <label>Numero<input type="number" data-p="number" value="${esc(p.number)}"></label>
       </div>
       <label>Piede<select data-p="foot">${["Destro", "Sinistro", "Ambidestro"].map((f) => `<option ${p.foot === f ? "selected" : ""}>${f}</option>`).join("")}</select></label>
-      <label>Descrizione<textarea data-p="bio" rows="3" placeholder="es. Non passa mai la palla">${esc(p.bio)}</textarea></label>
+      <label>Descrizione<textarea data-p="bio" rows="3" maxlength="300" placeholder="es. Non passa mai la palla">${esc(p.bio)}</textarea></label>
     </div>
-    ${exists ? `<div class="form card"><b>Dispositivo</b>
+    ${exists && !self ? `<div class="form card"><b>Dispositivo</b>
       <p class="small">${isClaimed(id) ? "🔒 Legato a un dispositivo. Sbloccalo se ha cambiato telefono o ha scelto il nome sbagliato." : "Nessun dispositivo legato: alla prossima votazione potrà scegliere il suo nome."}</p>
       ${isClaimed(id) ? `<button type="button" class="btn ghost danger small" id="release">Sblocca dispositivo</button>` : ""}</div>` : ""}
     <div class="sticky-actions">
       <button type="button" class="btn primary big" id="save-player">Salva</button>
-      ${exists ? `<button type="button" class="btn ghost danger" id="del-player">Elimina</button>` : ""}
+      ${exists && !self ? `<button type="button" class="btn ghost danger" id="del-player">Elimina</button>` : ""}
     </div>
-  `, "admin");
+  `, self ? "players" : "admin");
 }
 
 // --------------------------------------------------------------- ROUTER
-const LIVE_SKIP = new Set(["vote", "admin-edit"]);
+const LIVE_SKIP = new Set(["vote", "admin-edit", "self-edit"]);
 let current = "";
 function render() {
   const r = route();
@@ -689,6 +710,7 @@ function render() {
   else if (r[0] === "match" && r[2] === "vote") { html = viewVote(r[1], r[3]); kind = "vote"; }
   else if (r[0] === "match") html = viewMatch(r[1]);
   else if (r[0] === "players") html = viewPlayers();
+  else if (r[0] === "player" && r[2] === "edit") { html = viewPlayerEdit(r[1], true); kind = "self-edit"; }
   else if (r[0] === "player") html = viewPlayer(r[1]);
   else if (r[0] === "ranking") html = viewRanking();
   else if (r[0] === "admin" && r[1] === "match") { html = viewMatchEdit(r[2]); kind = "admin-edit"; }
@@ -702,7 +724,7 @@ function rerender() { const y = window.scrollY; render(); window.scrollTo(0, y);
 
 window.addEventListener("hashchange", () => {
   const r = route();
-  if (r[0] !== "admin" || !r[1]) { mDraft = null; pDraft = null; }
+  if ((r[0] !== "admin" || !r[1]) && !(r[0] === "player" && r[2] === "edit")) { mDraft = null; pDraft = null; }
   render(); window.scrollTo(0, 0);
 });
 db.onChange(() => { if (!LIVE_SKIP.has(current) || (current === "admin-edit" && !db.admin)) rerender(); });
@@ -715,6 +737,7 @@ $app.addEventListener("click", async (e) => {
 
   if (el.id === "theme-btn") { const t = cycleTheme(); toast({ system: "Tema: come il telefono", light: "Tema chiaro", dark: "Tema scuro" }[t]); return rerender(); }
   if (el.dataset.who) return chooseIdentity(r[1], el.dataset.who);
+  if (el.id === "claim-card") return claimCard(el.dataset.pid);
   if (el.dataset.rank) { rankBy = el.dataset.rank; return rerender(); }
 
   if (r[0] === "match" && r[2] === "vote") {
@@ -777,7 +800,7 @@ $app.addEventListener("click", async (e) => {
     }
   }
 
-  if (pDraft && r[1] === "player") {
+  if (pDraft && (r[1] === "player" || (r[0] === "player" && r[2] === "edit"))) {
     if (el.id === "photo-del") { pDraft.photo = ""; delete pDraft.photoAt; return rerender(); }
     if (el.id === "release" && await confirmBox("Sbloccare il dispositivo di questo giocatore? Alla prossima votazione potrà scegliere di nuovo il nome.")) {
       try { await releaseClaim(pDraft.id); toast("Dispositivo sbloccato"); } catch (err) { toast("Errore: " + err.message, "err"); }
@@ -785,6 +808,14 @@ $app.addEventListener("click", async (e) => {
     }
     if (el.id === "del-player" && await confirmBox("Eliminare il giocatore? Resterà come \"?\" nelle partite passate.")) {
       await deletePlayer(pDraft.id); pDraft = null; return go("#/players");
+    }
+    if (el.id === "save-player" && r[2] === "edit") {
+      if (!pDraft.name.trim()) return toast("Inserisci il nome", "err");
+      const p = { ...playerById(pDraft.id) };
+      SELF_KEYS.forEach((k) => { if (k in pDraft) p[k] = pDraft[k]; else delete p[k]; });
+      try { await savePlayer(p); toast("Carta aggiornata"); pDraft = null; go(`#/player/${p.id}`); }
+      catch (err) { console.error(err); toast("Non salvata: questo dispositivo deve essere legato a te. Se hai cambiato telefono chiedi all'admin.", "err"); }
+      return;
     }
     if (el.id === "save-player") {
       if (!pDraft.name.trim()) return toast("Inserisci il nome", "err");

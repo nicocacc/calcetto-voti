@@ -27,7 +27,8 @@ Compare l'icona col logo del club e il nome **New Magic App**, e si apre a tutto
 - **Un dispositivo = un giocatore.** La prima volta che uno sceglie il nome, il suo telefono resta legato a lui: da lì non può votare per altri, e nessun altro telefono può votare al posto suo. Solo l'admin può sbloccare un giocatore (es. se ha cambiato telefono).
 - Se mette voti a caso (es. 1 e 10, o tutti uguali) esce **"Ehi, non fare il pirla!"**.
 - Quando **hanno votato tutti** compaiono le **pagelle finali**: media togliendo il voto più alto e il più basso, MVP e "Bidone d'oro".
-- Ogni giocatore ha una **scheda stile figurina** (oro da 8 in su, argento da 7,2, bronzo sotto) che si aggiorna da sola con voti, gol, autogol, presenze, vittorie e MVP. Nel sito si vede il **soprannome**; l'admin può modificare nome, soprannome, foto, ruolo, numero, piede e descrizione.
+- Ogni giocatore ha una **scheda stile figurina** (oro da 8 in su, argento da 7,2, bronzo sotto) che si aggiorna da sola con voti, gol, autogol, presenze, vittorie e MVP. Nel sito si vede il **soprannome**.
+- **Ognuno personalizza la propria carta:** dalla scheda Giocatori tocca **Personalizza la tua carta** (o apri la tua carta e tocca **Modifica la mia carta**) e cambia nome, soprannome, foto, ruolo, numero, piede e descrizione. Si può modificare solo la carta del giocatore legato al proprio telefono. Chi non ha ancora votato apre la sua carta e tocca **È la mia carta** per legare il telefono. Voti, gol e statistiche non si possono toccare. L'admin può modificare tutte le carte.
 - Lo **storico dall'Excel** (partite da settembre a novembre 2026) si importa con un pulsante dall'area admin.
 
 Il sito è fatto solo di file statici (HTML, CSS e JavaScript), senza installare nulla e senza build: va bene per **GitHub Pages**.
@@ -172,7 +173,8 @@ L'alert "non fare il pirla" avvisa ma non blocca: chi è sicuro del voto può co
 
 - **Il primo che sceglie un nome se lo prende**: se qualcuno sceglie il tuo nome prima di te, l'admin lo sblocca e azzera i voti di quella partita.
 - Se uno cancella i dati del browser o usa la navigazione in incognito perde il legame, e serve l'admin per sbloccarlo.
-- Le schede dei giocatori le modifica solo l'admin, così nessuno può cambiare la foto degli altri.
+- Ognuno può modificare solo la propria carta, e solo nome, soprannome, foto, ruolo, numero, piede e descrizione: lo controllano le regole del database. Se qualcuno lega per sbaglio il telefono alla carta di un altro, l'admin lo sblocca da **Admin → giocatore → Sblocca dispositivo**.
+- **Dopo ogni aggiornamento di `firestore.rules`** ricopia il file in Firebase → Firestore Database → Regole → **Pubblica**, altrimenti le nuove funzioni (es. modificare la propria carta) danno errore.
 - I voti sono anonimi nel sito, ma l'admin li vede nel database Firebase.
 
 ---

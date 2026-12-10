@@ -264,6 +264,11 @@ a.chip { color: var(--text); }
 .pcard.big .pc-photo { width: 132px; height: 132px; }
 .player-hero { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
 .pinfo { flex: 1; min-width: 180px; } .pinfo h1 { margin: 0 0 4px; }
+.pactions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.self-cta { display: flex; align-items: center; gap: 12px; margin: 12px 0 4px; padding: 12px 14px; border-radius: 16px; background: var(--lime); color: #0b1a00; box-shadow: 0 6px 20px #d4ff3a33; }
+.self-cta > span:first-child { font-size: 1.4rem; }
+.self-cta b { display: block; font: 800 1.15rem/1.1 var(--display); text-transform: uppercase; letter-spacing: .02em; }
+.self-cta small { display: block; font-size: .78rem; opacity: .8; }
 .stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 18px; }
 .stat-grid div { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px 4px; text-align: center; }
 .stat-grid .hl { background: var(--lime); color: #0b1a00; border-color: var(--lime); }

@@ -13,9 +13,24 @@ service cloud.firestore {
     function matchOf(id) { return get(/databases/$(database)/documents/matches/$(id)).data; }
 
     // Tutti leggono; solo gli admin scrivono giocatori e partite.
+    // In più ognuno può personalizzare la PROPRIA carta (il giocatore legato al suo
+    // dispositivo): solo nome, soprannome, foto, ruolo, numero, piede e descrizione.
     match /players/{id} {
       allow read: if true;
       allow write: if isAdmin();
+      allow update: if isMyCard(id)
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['name', 'nickname', 'photo', 'photoAt', 'role', 'number', 'foot', 'bio'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 60
+        && request.resource.data.get('nickname', '').size() <= 24
+        && request.resource.data.get('bio', '').size() <= 300
+        && request.resource.data.get('photo', '').size() <= 200000;
+    }
+    function isMyCard(pid) {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/claims/$(pid))
+        && get(/databases/$(database)/documents/claims/$(pid)).data.uid == request.auth.uid;
     }
     match /matches/{id} {
       allow read: if true;
