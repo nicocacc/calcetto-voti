@@ -742,7 +742,7 @@ function drawScene(t, dt, mode) {
 
 /** Mostra l'intro; si entra nell'app col tasto "Vai a calcetto". */
 export function runIntro(mode = introMode()) {
-  if (mode === "off") return Promise.resolve();
+  if (mode === "off") return Promise.resolve("calcetto");
   return new Promise((resolve) => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches && mode === "anim") mode = "static";
     const el = document.createElement("div");
@@ -758,7 +758,10 @@ export function runIntro(mode = introMode()) {
         <div class="intro-bubble" hidden>Bravi, un camion di signorine prossima settimana!</div>
         <div class="intro-champ" ${mode === "static" ? "" : "hidden"}>CAMPIONI!</div>
       </div>
-      <div class="intro-foot"><button class="intro-go">VAI A CALCETTO ⚽</button></div>
+      <div class="intro-foot">
+        <button class="intro-go" data-go="calcetto"><small>VAI A</small>CALCETTO ⚽</button>
+        <button class="intro-go bar" data-go="bar"><small>VAI AL</small>NEW SISAL BAR 🎰</button>
+      </div>
       </div>
       <div class="intro-black"></div>`;
     document.body.appendChild(el);
@@ -786,12 +789,12 @@ export function runIntro(mode = introMode()) {
     };
     raf = requestAnimationFrame(frame);
 
-    el.querySelector(".intro-go").addEventListener("click", () => {
+    el.querySelectorAll(".intro-go").forEach((b) => b.addEventListener("click", () => {
       if (done) return; done = true;
       black.classList.add("on");
       setTimeout(() => el.classList.add("out"), 450);
-      setTimeout(() => { cancelAnimationFrame(raf); window.removeEventListener("resize", fit); el.remove(); resolve(); }, 900);
-    });
+      setTimeout(() => { cancelAnimationFrame(raf); window.removeEventListener("resize", fit); el.remove(); resolve(b.dataset.go); }, 900);
+    }));
     const bubble = el.querySelector(".intro-bubble");
     let bt;
     const pres = () => { bubble.hidden = false; clearTimeout(bt); bt = setTimeout(() => { bubble.hidden = true; }, 3000); };

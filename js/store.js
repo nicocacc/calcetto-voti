@@ -12,6 +12,7 @@ export const db = {
   matches: [],
   votes: [],
   claims: [],   // [{id: playerId, uid}]
+  bets: [],     // New Sisal Bar: [{id, pid, matchId, market, pick, odds, stake, createdAt}]
   settings: {}, // { app: { intro } }
   uid: null,    // identità anonima di questo dispositivo
   admin: false,
@@ -61,6 +62,13 @@ export async function addVote(vote) {
   try { await impl.put("votes", vote); }
   catch (e) { console.error(e); throw new Error("Voto rifiutato: questo dispositivo non è legato a questo giocatore, o la votazione è chiusa."); }
 }
+/** New Sisal Bar: gioca una scommessa (le regole controllano che sia tua e prima del via). */
+export async function addBet(bet) {
+  bet.id = uid();
+  try { await impl.put("bets", bet); }
+  catch (e) { console.error(e); throw new Error("Giocata rifiutata: la partita è già iniziata o questo telefono non è legato a te."); }
+}
+export const deleteBet = (id) => impl.del("bets", id);
 /** Lega questo dispositivo a un giocatore (una volta sola). */
 export async function claimPlayer(pid) {
   if (isClaimed(pid) && myPlayerId() !== pid) throw new Error("Questo giocatore è già legato a un altro dispositivo. Chiedi all'admin di sbloccarlo.");
@@ -76,11 +84,11 @@ export const logout = () => impl.logout();
 function demoImpl() {
   const KEY = "calcetto-demo-v1";
   const persist = () =>
-    localStorage.setItem(KEY, JSON.stringify({ players: db.players, matches: db.matches, votes: db.votes, claims: db.claims, settings: db.settings }));
+    localStorage.setItem(KEY, JSON.stringify({ players: db.players, matches: db.matches, votes: db.votes, claims: db.claims, settings: db.settings, bets: db.bets }));
   return {
     async start() {
       const saved = JSON.parse(localStorage.getItem(KEY) || "null");
-      Object.assign(db, { claims: [], settings: {} }, saved || seed());
+      Object.assign(db, { claims: [], settings: {}, bets: [] }, saved || seed());
       if (!saved) persist();
       db.uid = "demo-device";
       db.admin = sessionStorage.getItem("calcetto-admin") === "1";
@@ -192,10 +200,13 @@ async function firebaseImpl() {
           resolve(); db._emit();
         }, (err) => { console.error(col, err); reject(err); });
       })));
-      // impostazioni (intro): se le regole non le permettono ancora, si va avanti lo stesso
+      // impostazioni (intro) e scommesse: se le regole non le permettono ancora, si va avanti lo stesso
       fs.onSnapshot(fs.collection(store, "settings"), (snap) => {
         db.settings = Object.fromEntries(snap.docs.map((d) => [d.id, d.data()])); db._emit();
       }, (err) => console.warn("settings", err.code));
+      fs.onSnapshot(fs.collection(store, "bets"), (snap) => {
+        db.bets = snap.docs.map((d) => ({ ...d.data(), id: d.id })); db._emit();
+      }, (err) => { console.warn("bets", err.code); db.betsError = err.code; db._emit(); });
       return Promise.all([authReady, data]);
     },
     put(col, obj) {

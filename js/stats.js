@@ -1,6 +1,7 @@
 // Calcoli: media voti (senza il più alto e il più basso), risultati, schede.
 import { CONFIG } from "./config.js";
 import { db } from "./store.js";
+import { isEnded } from "./time.js";
 
 export const ROLES = { POR: "Portiere", DIF: "Difensore", CEN: "Centrocampista", ATT: "Attaccante" };
 
@@ -39,7 +40,9 @@ export function votingState(m) {
   const voted = new Set(votes.map((v) => v.voterId));
   const allVoted = parts.length > 0 && parts.every((p) => voted.has(p));
   const resultsVisible = allVoted || m.status === "closed" || !!m.imported;
-  return { parts, votes, voted, allVoted, resultsVisible, open: m.status !== "closed" && !allVoted };
+  // si vota solo a partita finita (orario di Roma)
+  const ended = isEnded(m);
+  return { parts, votes, voted, allVoted, resultsVisible, ended, open: ended && m.status !== "closed" && !allVoted };
 }
 
 /** Classifica della partita: [{pid, avg, votes:[...], team}] ordinata per media. */
@@ -70,7 +73,7 @@ export function playerStats(pid) {
   const s = { played: 0, goals: 0, ownGoals: 0, wins: 0, draws: 0, losses: 0, mvp: 0, ratings: [], avg: null, best: null, curStreak: 0, bestStreak: 0 };
   for (const m of sortedMatches().reverse()) {
     const t = teamOf(m, pid);
-    if (t < 0) continue;
+    if (t < 0 || !isEnded(m)) continue; // le partite non ancora giocate non contano
     s.played++;
     const st = statOf(m, pid);
     s.goals += +st.goals || 0; s.ownGoals += +st.ownGoals || 0;

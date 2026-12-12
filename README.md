@@ -15,7 +15,7 @@ Compare l'icona col logo del club e il nome **New Magic App**, e si apre a tutto
 - All'apertura parte un'**intro allo stadio** al tramonto, stile illustrazione realistica: in copertina gli **11 giocatori più presenti** alle partite, su due file, in maglia stile Ajax con sponsor **Magic Bar** e il soprannome sotto. Il capitano (la media più alta tra loro) alza la coppa, tutti esultano, il pubblico (tante tifose, anche ricce) fa festa.
 - **Le facce:** la foto del giocatore viene incollata sulla faccia così com'è. Si usa la foto della scheda; per Danzo, Fili, FedeDagna, Lollo, AleDagna, Ferio, Desa, Brugno, Luke ed Erroz ci sono già le foto della squadra (in `assets/faces/`). Una foto caricata dall'admin sulla scheda le sostituisce, anche in copertina. Chi non ha foto viene disegnato.
 - **Easter egg:** tocca la targa **Presidente Erroz** in tribuna per il suo messaggio. Al **New Magic Bar** nell'angolo ci sono sempre **Finca** e **AleDagna** a bere: toccali e vedi cosa succede. 🍺
-- Si entra solo toccando **VAI A CALCETTO**: l'intro resta finché non lo tocchi.
+- In fondo all'intro ci sono due tasti: **VAI A CALCETTO** (partite, voti, giocatori) e **VAI AL NEW SISAL BAR** (le scommesse). L'intro resta finché non ne tocchi uno.
 - L'admin sceglie per tutti, da **Admin → Schermata iniziale**: **Animata**, **Statica** (immagine ferma) o **Nessuna**. L'intro compare una volta ogni volta che si apre l'app.
 - Il bottone in alto a destra cambia il **tema**: ◐ come il telefono, ☀ chiaro, ☾ scuro. Vale solo per quel dispositivo.
 
@@ -31,6 +31,23 @@ Compare l'icona col logo del club e il nome **New Magic App**, e si apre a tutto
 - **Ognuno personalizza la propria carta:** dalla scheda Giocatori tocca **Personalizza la tua carta** (o apri la tua carta e tocca **Modifica la mia carta**) e cambia nome, soprannome, foto, ruolo, numero, piede e descrizione. Si può modificare solo la carta del giocatore legato al proprio telefono. Chi non ha ancora votato apre la sua carta e tocca **È la mia carta** per legare il telefono. Voti, gol e statistiche non si possono toccare. L'admin può modificare tutte le carte.
 - **Classifiche automatiche** (scheda Classifica): media voto, vittorie, % vittorie (minimo 3 presenze), sconfitte, pareggi, serie di vittorie di fila (la più lunga e quella in corso), gol, MVP, presenze e autogol. Si aggiornano da sole dopo ogni partita; a pari merito stessa posizione.
 - Lo **storico dall'Excel** (partite da settembre a novembre 2026) si importa con un pulsante dall'area admin.
+- **Partite in programma:** l'admin può inserire la partita **prima di giocarla**, con data, ora (di Roma) e durata. Fino al fischio d'inizio in home compare come **Prossima partita**; le **votazioni si aprono da sole a fine partita** (inizio + durata, 60 minuti di base). Resta tutta modificabile dall'admin, prima e dopo.
+- **New Sisal Bar** 🎰: il simulatore di scommesse sulle partite in programma, in **67 coins** (vedi sotto).
+
+## New Sisal Bar
+
+- Ci si arriva dal tasto **VAI AL NEW SISAL BAR** nell'intro o dalla scheda **Sisal Bar** in basso.
+- Si gioca col **proprio giocatore**: lo stesso telefono legato per votare. Chi non l'ha ancora fatto sceglie il nome in **Chi sei?**.
+- Ognuno parte con **100 67 coins**, **Caccinho 500**. La puntata minima è **1 coin**. L'admin può cambiare i coins di partenza di chiunque da **Admin → giocatore → New Sisal Bar**.
+- **Quote automatiche** appena la partita ha le squadre, calcolate dalle statistiche di ogni giocatore (gol a partita e percentuale di vittorie):
+  - **1 / X / 2**: vince la squadra A, pareggio, vince la squadra B
+  - **Doppia chance 1X / X2 / 12**
+  - **Gol / No gol**: "Gol" se segnano tutte e due le squadre (a calcetto succede quasi sempre, quindi la quota del Gol è bassissima)
+  - **Marcatori**: il giocatore segna almeno un gol (gli autogol non contano)
+- La quota resta quella del momento in cui giochi. Si gioca **fino al fischio d'inizio**, poi si chiude.
+- **Le vincite arrivano** quando l'admin, a partita finita, spunta **Risultato definitivo** nella modifica partita (oppure chiude la votazione). Una giocata su un marcatore che poi non è in squadra viene rimborsata.
+- **Classifica del bar:** saldo, più vinto, più perso, più giocate, % di giocate prese (minimo 3) e colpo grosso.
+- I coins sono finti: niente soldi veri, è solo per ridere.
 
 Il sito è fatto solo di file statici (HTML, CSS e JavaScript), senza installare nulla e senza build: va bene per **GitHub Pages**.
 
@@ -130,11 +147,12 @@ Per lo storico ci sono solo le medie finali dell'Excel, non i singoli voti, quin
 **Entrare come admin:** tocca l'**icona a scudo** in alto a destra. Una volta dentro lo scudo diventa giallo e compare la scheda Admin, solo su quel dispositivo.
 
 **Admin, dopo la partita:**
-1. Apri **Admin**, entra e clicca **+ Nuova partita**.
-2. Metti data, ora e campo, poi assegna ogni giocatore a una squadra con i pulsanti accanto al nome.
+1. Apri **Admin**, entra e clicca **+ Nuova partita**. Puoi farlo anche giorni prima: appena ci sono le squadre il bar calcola le quote.
+2. Metti data, ora (di Roma), durata e campo, poi assegna ogni giocatore a una squadra con i pulsanti accanto al nome. Sotto la durata vedi fino a quando si scommette e da quando si vota.
 3. Usa i contatori − / + per ⚽ gol e 🔴 autogol. Il risultato si calcola da solo, contando anche gli autogol per l'altra squadra; se serve puoi scriverlo a mano.
 4. Se vuoi aggiungi **campi personalizzati** e note, poi clicca **Salva**.
-5. Manda il link della partita nel gruppo WhatsApp.
+5. A partita finita, quando gol e risultato sono giusti, spunta **Risultato definitivo** e salva: così il New Sisal Bar paga le giocate.
+6. Manda il link della partita nel gruppo WhatsApp.
 
 Se manca un giocatore puoi aggiungerlo al volo dalla stessa schermata. Foto, ruolo e gli altri dati li sistemi dopo da **Admin → Giocatori**.
 
@@ -161,6 +179,8 @@ Se manca un giocatore puoi aggiungerlo al volo dalla stessa schermata. Foto, ruo
 | `adminEmailDomain` | Dominio aggiunto allo username admin (`admin` → `admin@calcetto.app`) |
 | `demoAdmin` | Username e password della sola modalità demo |
 | `recentMatches` | Quante partite mostrare in home (5) |
+| `coins.start` | 67 coins di partenza per tutti al New Sisal Bar (100) |
+| `coins.special` | Eccezioni per giocatore (Caccinho 500). Si possono cambiare anche da Admin → giocatore |
 | `vote` | Voto minimo, massimo e passo (1, 10, 0.5) |
 | `pirla.lowVote` / `highVote` | Voti sotto/sopra cui scatta l'alert (3 e 10) |
 | `pirla.maxSpread` | Differenza massima tra il voto più alto e il più basso prima dell'alert (5) |
@@ -175,7 +195,8 @@ L'alert "non fare il pirla" avvisa ma non blocca: chi è sicuro del voto può co
 - **Il primo che sceglie un nome se lo prende**: se qualcuno sceglie il tuo nome prima di te, l'admin lo sblocca e azzera i voti di quella partita.
 - Se uno cancella i dati del browser o usa la navigazione in incognito perde il legame, e serve l'admin per sbloccarlo.
 - Ognuno può modificare solo la propria carta, e solo nome, soprannome, foto, ruolo, numero, piede e descrizione: lo controllano le regole del database. Se qualcuno lega per sbaglio il telefono alla carta di un altro, l'admin lo sblocca da **Admin → giocatore → Sblocca dispositivo**.
-- **Dopo ogni aggiornamento di `firestore.rules`** ricopia il file in Firebase → Firestore Database → Regole → **Pubblica**, altrimenti le nuove funzioni (es. modificare la propria carta) danno errore.
+- **Dopo ogni aggiornamento di `firestore.rules`** ricopia il file in Firebase → Firestore Database → Regole → **Pubblica**, altrimenti le nuove funzioni (es. modificare la propria carta o scommettere al New Sisal Bar) danno errore.
+- Le regole del database controllano che ognuno giochi solo col proprio giocatore, prima del fischio d'inizio, con puntate intere da 1 a 1000 e quote tra 1,01 e 50. Il saldo invece lo controlla l'app.
 - I voti sono anonimi nel sito, ma l'admin li vede nel database Firebase.
 
 ---
@@ -188,6 +209,8 @@ css/style.css      grafica
 js/config.js       ⚙️ impostazioni (l'unico file da toccare)
 js/store.js        salvataggio dati (Firebase oppure demo locale)
 js/stats.js        calcoli: medie, risultati, schede, controllo "pirla"
+js/time.js         orari in fuso di Roma: prima, durante e dopo la partita
+js/bets.js         New Sisal Bar: quote, esiti delle giocate, saldi in 67 coins
 data/storico.json  partite passate dall'Excel, da importare dall'area admin
 js/app.js          schermate e navigazione
 js/intro.js        intro allo stadio (squadra, coppa, pubblico, presidente, bar)
