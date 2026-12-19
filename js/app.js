@@ -11,7 +11,7 @@ import { runIntro, introMode, setIntroModeLocal } from "./intro.js";
 import { themePref, cycleTheme, themeIcon } from "./theme.js";
 import { photoOf } from "./faces.js";
 import { phase, matchTimes, romeToday, hhmm, whenLabel, countdown, DEFAULT_TIME, DEFAULT_DURATION } from "./time.js";
-import { oddsFor, currentOdds, bettingOpen, pickLabel, wallet, payout, startCoins, isFinal } from "./bets.js";
+import { oddsFor, currentOdds, bettingOpen, pickLabel, wallet, startCoins, isFinal, isInvolved, effectiveOdds, LINES_TOT, LINES_PL } from "./bets.js";
 
 const $app = document.getElementById("app");
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -561,21 +561,38 @@ function barWho() {
     <div class="who-grid compact">${free.map((p) => `<button class="who" data-claimbar="${p.id}">${avatar(p, "#163326")}<span>${esc(dn(p))}</span></button>`).join("")}</div></section>`;
 }
 const pctOf = (p) => (p < 0.01 ? "<1%" : p > 0.99 ? ">99%" : Math.round(p * 100) + "%");
+let barSel = {}; // partita -> giocatore aperto in "over/under gol marcatore"
+const ln = (x) => String(x).replace(".", ",");
 function betCard(m) {
-  const o = oddsFor(m), { start } = matchTimes(m);
+  const o = oddsFor(m), { start } = matchTimes(m), me = myPlayerId();
   const head = `<div class="bc-head"><div><b>${dot(m.teams[0].color)}${esc(m.teams[0].name)} – ${dot(m.teams[1].color)}${esc(m.teams[1].name)}</b>
       <small>${fmtDate(m.date)} · ${esc(m.time)}${m.place ? " · " + esc(m.place) : ""} · <span class="nw">chiude ${countdown(start)}</span></small></div>
       <a href="#/match/${m.id}" class="small">Squadre →</a></div>`;
   if (!o) return `<section class="betcard">${head}<p class="muted small">Le quote escono appena l'admin fa le squadre.</p></section>`;
-  const name = { GG: "Gol", NG: "No gol" };
-  const row = (market, picks) => `<div class="odds-row n${picks.length}">${picks.map((k) =>
-    `<button class="odd" data-bet="${m.id}|${market}|${k}"><small>${name[k] || k}</small><b>${fmt(o.odds[k], 2)}</b><em>${pctOf(o.prob[k])}</em></button>`).join("")}</div>`;
+  const odd = (market, pick, label, x = o.markets[market][pick]) =>
+    `<button class="odd" data-bet="${m.id}|${market}|${pick}"><small>${label}</small><b>${fmt(x.o, 2)}</b><em>${pctOf(x.p)}</em></button>`;
+  const row = (market, picks, names = {}) => `<div class="odds-row n${picks.length}">${picks.map((k) => odd(market, k, names[k] || k)).join("")}</div>`;
+  const ouRow = (L) => `<div class="ou-row"><span>${ln(L)}</span>${odd("ou", "O" + L, "Over")}${odd("ou", "U" + L, "Under")}</div>`;
+  // le 5 linee più equilibrate in vista, le altre dentro "tutte le linee"
+  const near = [...LINES_TOT].sort((a, b) => Math.abs(o.markets.ou["O" + a].p - .5) - Math.abs(o.markets.ou["O" + b].p - .5)).slice(0, 5).sort((a, b) => a - b);
+  const rest = LINES_TOT.filter((L) => !near.includes(L));
+  const sel = o.players.find((x) => x.pid === barSel[m.id]);
+  const plOdd = (x, k, label) => `<button class="odd" data-bet="${m.id}|pou|${x.pid}:${k}"><small>${label}</small><b>${fmt(x.lines[k].o, 2)}</b><em>${pctOf(x.lines[k].p)}</em></button>`;
+  const involved = me && isInvolved(m, me);
   return `<section class="betcard">${head}
+    ${involved ? `<div class="half-note"><b>½</b><span>Giochi questa partita: per evitare conflitti di interesse le tue vincite qui sono <b>dimezzate</b>.</span></div>` : ""}
     <div class="mk">Esito finale <span>1 = ${esc(m.teams[0].name)} · X = pareggio · 2 = ${esc(m.teams[1].name)}</span></div>${row("1x2", ["1", "X", "2"])}
     <div class="mk">Doppia chance</div>${row("dc", ["1X", "X2", "12"])}
-    <div class="mk">Gol / No gol <span>gol = segnano entrambe le squadre</span></div>${row("gg", ["GG", "NG"])}
-    <div class="mk">Marcatori <span>segna almeno un gol (gli autogol non valgono)</span></div>
-    <div class="scorers">${o.scorers.map((x) => `<button class="odd sc" data-bet="${m.id}|scorer|${x.pid}">${avatar(playerById(x.pid), m.teams[x.team].color, "sm")}<span class="nm">${esc(dn(playerById(x.pid)))}</span><b>${fmt(x.odds, 2)}</b></button>`).join("")}</div>
+    <div class="mk">Gol / No gol <span>gol = segnano entrambe le squadre</span></div>${row("gg", ["GG", "NG"], { GG: "Gol", NG: "No gol" })}
+    <div class="mk">Over / Under gol partita <span>gol totali, autogol compresi · attesi ${fmt(o.total, 1)}</span></div>
+    <div class="ou">${near.map(ouRow).join("")}</div>
+    <details class="ou-more"><summary>Tutte le linee (da 6,5 a 20,5)</summary><div class="ou">${rest.map(ouRow).join("")}</div></details>
+    <div class="mk">Ci sarà un autogol?</div>${row("og", ["SI", "NO"], { SI: "Sì", NO: "No" })}
+    <div class="mk">Over / Under gol marcatore <span>scegli un giocatore (gli autogol non valgono)</span></div>
+    <div class="pl-pick">${[...o.players].sort((a, b) => a.team - b.team || b.mu - a.mu).map((x) => { const p = playerById(x.pid); return `<button class="pchip ${sel?.pid === x.pid ? "on" : ""}" data-pousel="${m.id}|${x.pid}">${avatar(p, m.teams[x.team].color, "sm")}<span>${esc(dn(p))}</span><em>${fmt(x.mu, 1)}</em></button>`; }).join("")}</div>
+    ${sel ? `<div class="pl-lines"><div class="pl-title">${avatar(playerById(sel.pid), m.teams[sel.team].color, "sm")}<b>${esc(dn(playerById(sel.pid)))}</b><small>${fmt(sel.mu, 1)} gol attesi</small></div>
+      ${LINES_PL.map((L) => `<div class="ou-row"><span>${ln(L)}</span>${plOdd(sel, "O" + L, "Over")}${plOdd(sel, "U" + L, "Under")}</div>`).join("")}</div>`
+      : `<p class="muted small center">Tocca un giocatore per vedere le quote dei suoi gol.</p>`}
     <div class="muted small xg">Gol attesi: ${esc(m.teams[0].name)} ${fmt(o.goals[0], 1)} · ${esc(m.teams[1].name)} ${fmt(o.goals[1], 1)}</div>
   </section>`;
 }
@@ -588,7 +605,7 @@ function viewBar() {
     ${playerById(me) ? "" : barWho()}
     ${live.map((m) => `<div class="note-ok">⚽ ${esc(m.teams[0].name)} – ${esc(m.teams[1].name)} è in corso: scommesse chiuse.</div>`).join("")}
     ${ups.map(betCard).join("") || `<div class="empty">Nessuna partita in programma.<br><small>Quando l'admin inserisce la prossima con le squadre, qui escono le quote.</small></div>`}
-    <p class="muted small">Le quote si calcolano da sole dalle vittorie e dai gol di ogni giocatore. Si gioca fino al fischio d'inizio, minimo 1 coin. Le vincite arrivano quando l'admin segna il risultato come definitivo.</p>
+    <p class="muted small">Le quote si calcolano da sole dallo storico: gol e vittorie di ogni giocatore e quanti gol si fanno di solito nelle nostre partite. Si gioca fino al fischio d'inizio, minimo 1 coin. Chi gioca la partita vince la metà. Le vincite arrivano appena escono le pagelle (o l'admin chiude la partita).</p>
   `, "bar");
 }
 const OUT = { pending: "In gioco", won: "Vinta", lost: "Persa", void: "Rimborsata" };
@@ -607,9 +624,9 @@ function viewBarMine() {
     <div class="slips">${w.bets.map((b) => { const m = db.matches.find((x) => x.id === b.matchId); return `
       <div class="slip-row ${b.outcome}">
         <div><b>${esc(pickLabel(m, b.market, b.pick))}</b><small>${m ? `${esc(m.teams[0].name)} – ${esc(m.teams[1].name)} · ${fmtDate(m.date)}` : "Partita eliminata"}</small></div>
-        <div class="r"><span class="tag ${b.outcome}">${OUT[b.outcome]}</span><small>${b.stake} × ${fmt(b.odds, 2)}${b.outcome === "won" ? ` = <b>${fmtC(payout(b))}</b>` : b.outcome === "pending" ? ` → ${fmtC(payout(b))}` : ""}</small></div>
+        <div class="r"><span class="tag ${b.outcome}">${b.half ? "½ " : ""}${OUT[b.outcome]}</span><small>${b.stake} × ${fmt(b.effOdds, 2)}${b.outcome === "won" ? ` = <b>${fmtC(b.gross)}</b>` : b.outcome === "pending" ? ` → ${fmtC(b.gross)}` : ""}</small></div>
       </div>`; }).join("") || `<div class="empty">Nessuna giocata. Vai su <a href="#/bar">Quote</a> e tenta la fortuna.</div>`}</div>
-    <p class="muted small">Si parte con ${fmtC(w.start)} 67 coins.</p>
+    <p class="muted small">Si parte con ${fmtC(w.start)} 67 coins. ½ = giocata su una partita in cui giochi: vincita dimezzata.</p>
   `, "bar");
 }
 let barRankBy = "balance";
@@ -645,15 +662,16 @@ function openBetSlip(m, market, pick) {
   if (!playerById(me)) { toast("Prima dimmi chi sei", "warn"); document.querySelector(".who-bar")?.scrollIntoView({ behavior: "smooth" }); return; }
   const odds = currentOdds(m, market, pick);
   if (!odds || !bettingOpen(m)) return toast("Scommesse chiuse per questa partita", "err");
+  const eff = effectiveOdds(m, me, odds), half = eff !== odds;
   let stake = 1;
   const bg = document.createElement("div");
   bg.className = "sheet-bg";
   const draw = () => {
-    const w = wallet(me), win = Math.round(stake * odds * 100) / 100;
+    const w = wallet(me), win = Math.round(stake * eff * 100) / 100;
     bg.innerHTML = `<div class="sheet slip">
       <div class="grab"></div>
       <div class="slip-head"><small>${esc(m.teams[0].name)} – ${esc(m.teams[1].name)} · ${fmtDate(m.date)} ${esc(m.time)}</small><b>${esc(pickLabel(m, market, pick))}</b></div>
-      <div class="slip-odds">Quota <b>${fmt(odds, 2)}</b></div>
+      <div class="slip-odds">Quota ${half ? `<s>${fmt(odds, 2)}</s> <b>${fmt(eff, 2)}</b><small class="half-why">½ giochi questa partita: vincita dimezzata</small>` : `<b>${fmt(odds, 2)}</b>`}</div>
       <div class="slip-stake"><button class="btn round" data-st="-1">−</button><div class="stake">${coin(34)}<b>${stake}</b></div><button class="btn round" data-st="1">+</button></div>
       <div class="quick">${[1, 2, 5, 10, 20].map((q) => `<button class="btn ghost ${q === stake ? "on" : ""}" data-sq="${q}">${q}</button>`).join("")}</div>
       <div class="slip-win">Vincita possibile <b>${coin(18)} ${fmtC(win)}</b></div>
@@ -673,7 +691,7 @@ function openBetSlip(m, market, pick) {
       const btn = e.target.closest("[data-play]"); btn.disabled = true;
       try {
         await addBet({ pid: me, matchId: m.id, market, pick, odds, stake, createdAt: Date.now() });
-        bg.remove(); toast(`Giocata! Se vinci prendi ${fmtC(Math.round(stake * odds * 100) / 100)} 67 coins`);
+        bg.remove(); toast(`Giocata! Se vinci prendi ${fmtC(Math.round(stake * eff * 100) / 100)} 67 coins`);
       } catch (err) { btn.disabled = false; toast(err.message, "err"); }
     }
   });
@@ -818,7 +836,7 @@ function viewMatchEdit(id) {
       <label class="check"><input type="checkbox" id="manual-score" ${manual ? "checked" : ""}> Inserisci il risultato a mano</label>
       ${manual ? `<div class="grid2"><label>${esc(m.teams[0].name)}<input type="number" min="0" data-score="0" value="${esc(m.score[0])}"></label>
         <label>${esc(m.teams[1].name)}<input type="number" min="0" data-score="1" value="${esc(m.score[1])}"></label></div>` : ""}
-      ${m.imported ? "" : `<label class="check"><input type="checkbox" id="final" ${m.final ? "checked" : ""}> <span><b>Risultato definitivo</b><br><small class="muted">Spunta quando gol e autogol sono giusti: il New Sisal Bar paga le scommesse.${m.status === "closed" ? " (Con la votazione chiusa vale già come definitivo.)" : ""}</small></span></label>`}
+      ${m.imported ? "" : `<label class="check"><input type="checkbox" id="final" ${m.final ? "checked" : ""}> <span><b>Paga subito le scommesse</b><br><small class="muted">Il New Sisal Bar paga da solo quando escono le pagelle (hanno votato tutti o la votazione è chiusa). Spunta qui per pagare prima, se gol e autogol sono già giusti.</small></span></label>`}
     </div>
 
     <h2>Campi personalizzati</h2>
@@ -946,6 +964,7 @@ $app.addEventListener("click", async (e) => {
   if (el.dataset.rank) { rankBy = el.dataset.rank; return rerender(); }
   if (el.dataset.barrank) { barRankBy = el.dataset.barrank; return rerender(); }
   if (el.dataset.claimbar) return claimCard(el.dataset.claimbar, "#/bar");
+  if (el.dataset.pousel) { const [mid, pid] = el.dataset.pousel.split("|"); barSel[mid] = barSel[mid] === pid ? null : pid; return rerender(); }
   if (el.dataset.bet) {
     const [mid, market, pick] = el.dataset.bet.split("|");
     return openBetSlip(db.matches.find((x) => x.id === mid), market, pick);

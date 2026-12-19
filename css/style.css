@@ -503,3 +503,30 @@ input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--lime); } i
 .who-grid.compact { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .who-grid.compact .who { padding: 8px 2px; gap: 4px; font-size: .78rem; }
 :root[data-theme=light] .bc-head a { color: var(--ink-accent); }
+
+/* ---------- v9: over/under, autogol, gol marcatore, dimezzatore */
+.half-note { display: flex; align-items: center; gap: 10px; margin: 10px 0 2px; padding: 8px 12px; border-radius: 14px;
+  background: #7b2cff1f; border: 1px solid #7b2cff55; font-size: .8rem; }
+.half-note > b { font: 900 1.4rem/1 var(--display); color: #c9a8ff; }
+.ou { display: grid; gap: 6px; }
+.ou-row { display: grid; grid-template-columns: 52px 1fr 1fr; gap: 6px; align-items: center; }
+.ou-row > span { font: 900 1.25rem var(--display); text-align: center; color: var(--muted); }
+.ou-row .odd { flex-direction: row; justify-content: center; gap: 8px; padding: 7px 6px; }
+.ou-row .odd b { font-size: 1.25rem; }
+.ou-more { margin-top: 6px; }
+.ou-more summary { cursor: pointer; font-size: .8rem; font-weight: 700; color: var(--lime); padding: 6px 0; }
+.ou-more .ou { margin-top: 4px; }
+.pl-pick { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.pchip { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 2px 6px; border-radius: 14px;
+  background: var(--panel2); border: 1px solid var(--line); color: var(--text); font: 600 .72rem var(--body); cursor: pointer; }
+.pchip span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pchip em { font-style: normal; font-size: .64rem; color: var(--muted); }
+.pchip.on { border-color: #ff2f92; box-shadow: 0 0 0 2px #ff2f9255; }
+.pl-lines { margin-top: 8px; padding: 10px; border-radius: 16px; background: #00000022; border: 1px solid var(--line); display: grid; gap: 6px; }
+.pl-title { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; }
+.pl-title small { color: var(--muted); margin-left: auto; font-size: .74rem; }
+.slip-odds s { opacity: .6; margin-left: 4px; }
+.half-why { display: block; font-size: .74rem; color: #c9a8ff; margin-top: 2px; }
+:root[data-theme=light] .half-note > b, :root[data-theme=light] .half-why { color: #6a1fd6; }
+:root[data-theme=light] .ou-more summary { color: var(--ink-accent); }
+:root[data-theme=light] .pl-lines { background: #00000008; }

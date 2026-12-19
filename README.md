@@ -39,13 +39,16 @@ Compare l'icona col logo del club e il nome **New Magic App**, e si apre a tutto
 - Ci si arriva dal tasto **VAI AL NEW SISAL BAR** nell'intro o dalla scheda **Sisal Bar** in basso.
 - Si gioca col **proprio giocatore**: lo stesso telefono legato per votare. Chi non l'ha ancora fatto sceglie il nome in **Chi sei?**.
 - Ognuno parte con **100 67 coins**, **Caccinho 500**. La puntata minima è **1 coin**. L'admin può cambiare i coins di partenza di chiunque da **Admin → giocatore → New Sisal Bar**.
-- **Quote automatiche** appena la partita ha le squadre, calcolate dalle statistiche di ogni giocatore (gol a partita e percentuale di vittorie):
+- **Quote automatiche** appena la partita ha le squadre, ricalcolate ogni volta dallo storico: gol a partita e percentuale di vittorie di ogni giocatore, più quanto variano i gol totali nelle nostre partite (le partite da tanti gol sono tante per tutte e due le squadre):
   - **1 / X / 2**: vince la squadra A, pareggio, vince la squadra B
   - **Doppia chance 1X / X2 / 12**
   - **Gol / No gol**: "Gol" se segnano tutte e due le squadre (a calcetto succede quasi sempre, quindi la quota del Gol è bassissima)
-  - **Marcatori**: il giocatore segna almeno un gol (gli autogol non contano)
+  - **Over / Under gol partita**, da 6,5 a 20,5: gol totali, autogol compresi. In vista le 5 linee più equilibrate, le altre sotto "Tutte le linee"
+  - **Ci sarà un autogol?** Sì / No
+  - **Over / Under gol marcatore**: tocchi un giocatore e scegli over/under 0,5, 1,5, 2,5, 3,5 o 4,5 gol suoi (gli autogol non contano)
 - La quota resta quella del momento in cui giochi. Si gioca **fino al fischio d'inizio**, poi si chiude.
-- **Le vincite arrivano** quando l'admin, a partita finita, spunta **Risultato definitivo** nella modifica partita (oppure chiude la votazione). Una giocata su un marcatore che poi non è in squadra viene rimborsata.
+- **Dimezzatore:** chi gioca la partita su cui scommette vince la metà (la quota conta solo per metà del guadagno: 2,00 diventa 1,50). Così non c'è conflitto di interessi. Vale per le giocate dal 19 dicembre 2026.
+- **Le vincite arrivano da sole appena escono le pagelle**: quando hanno votato tutti o l'admin chiude la votazione. Se serve pagare prima, l'admin spunta **Paga subito le scommesse** nella modifica partita. Una giocata su un giocatore che poi non è in squadra viene rimborsata, e anche le giocate su una partita cancellata.
 - **Classifica del bar:** saldo, più vinto, più perso, più giocate, % di giocate prese (minimo 3) e colpo grosso.
 - I coins sono finti: niente soldi veri, è solo per ridere.
 
@@ -151,7 +154,7 @@ Per lo storico ci sono solo le medie finali dell'Excel, non i singoli voti, quin
 2. Metti data, ora (di Roma), durata e campo, poi assegna ogni giocatore a una squadra con i pulsanti accanto al nome. Sotto la durata vedi fino a quando si scommette e da quando si vota.
 3. Usa i contatori − / + per ⚽ gol e 🔴 autogol. Il risultato si calcola da solo, contando anche gli autogol per l'altra squadra; se serve puoi scriverlo a mano.
 4. Se vuoi aggiungi **campi personalizzati** e note, poi clicca **Salva**.
-5. A partita finita, quando gol e risultato sono giusti, spunta **Risultato definitivo** e salva: così il New Sisal Bar paga le giocate.
+5. A partita finita inserisci gol e autogol: il New Sisal Bar paga le giocate da solo quando escono le pagelle. Per pagare prima spunta **Paga subito le scommesse**.
 6. Manda il link della partita nel gruppo WhatsApp.
 
 Se manca un giocatore puoi aggiungerlo al volo dalla stessa schermata. Foto, ruolo e gli altri dati li sistemi dopo da **Admin → Giocatori**.

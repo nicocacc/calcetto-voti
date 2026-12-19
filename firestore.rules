@@ -96,7 +96,7 @@ service cloud.firestore {
       allow create: if (isAdmin() || isMyCard(request.resource.data.pid))
         && request.resource.data.keys().hasOnly(['pid', 'matchId', 'market', 'pick', 'odds', 'stake', 'createdAt'])
         && request.resource.data.matchId is string
-        && request.resource.data.market in ['1x2', 'dc', 'gg', 'scorer']
+        && request.resource.data.market in ['1x2', 'dc', 'gg', 'ou', 'og', 'pou', 'scorer']
         && request.resource.data.pick is string && request.resource.data.pick.size() <= 40
         && request.resource.data.stake is int
         && request.resource.data.stake >= 1 && request.resource.data.stake <= 1000
