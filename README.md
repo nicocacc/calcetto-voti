@@ -39,6 +39,8 @@ Compare l'icona col logo del club e il nome **New Magic App**, e si apre a tutto
 - Ci si arriva dal tasto **VAI AL NEW SISAL BAR** nell'intro o dalla scheda **Sisal Bar** in basso.
 - Si gioca col **proprio giocatore**: lo stesso telefono legato per votare. Chi non l'ha ancora fatto sceglie il nome in **Chi sei?**.
 - Ognuno parte con **100 67 coins**, **Caccinho 500**. La puntata minima è **1 coin**. L'admin può cambiare i coins di partenza di chiunque da **Admin → giocatore → New Sisal Bar**.
+- **Quanto giocare:** scrivi i coins a mano nella schedina (o tocca 1, 5, 10, 20, 50). Una giocata va da 1 a 1000 coins.
+- **Si può andare sotto zero** e continuare a giocare per risalire, fino a **−999**. Se le giocate perse ti portano a −999 si riparte da **−100**. Il ripescaggio scatta solo quando le giocate sono pagate, quindi le puntate ancora in corso restano dovute: chi è a −999 con giocate aperte aspetta che si chiudano.
 - **Quote automatiche** appena la partita ha le squadre, ricalcolate ogni volta dallo storico: gol a partita e percentuale di vittorie di ogni giocatore, più quanto variano i gol totali nelle nostre partite (le partite da tanti gol sono tante per tutte e due le squadre):
   - **1 / X / 2**: vince la squadra A, pareggio, vince la squadra B
   - **Doppia chance 1X / X2 / 12**

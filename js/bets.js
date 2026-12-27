@@ -210,20 +210,35 @@ export function startCoins(pid) {
   return CONFIG.coins?.special?.[pid] ?? CONFIG.coins?.start ?? 100;
 }
 
-/** Portafoglio di un giocatore, sempre ricalcolato da zero. */
+// Saldo: si può andare sotto zero e continuare a giocare, fino a −999. Se le giocate
+// perse portano a −999 (o sotto) si riparte da −100. Il ripescaggio scatta solo sulle
+// perdite vere, a partita pagata: le puntate ancora in corso non si cancellano.
+export const FLOOR = -999, RESET = -100, MAX_STAKE = 1000;
+/** Puntata massima con questo saldo (0 = per ora non si può giocare). */
+export const maxStake = (balance) => Math.max(0, Math.min(MAX_STAKE, Math.floor(balance - FLOOR + 1e-9)));
+const paidAt = (b) => { const m = db.matches.find((x) => x.id === b.matchId); return Math.max(m ? matchTimes(m).end : 0, b.createdAt || 0); };
+
+/**
+ * Portafoglio di un giocatore, sempre ricalcolato da zero rifacendo la storia in ordine
+ * di tempo. "realized" = coins con solo le giocate già pagate; il saldo che si vede
+ * toglie anche le puntate ancora in corso.
+ */
 export function wallet(pid) {
   const bets = db.bets.filter((b) => b.pid === pid).map(settle);
   const start = startCoins(pid);
-  let balance = start, won = 0, lost = 0, nWon = 0, nLost = 0, pending = 0, best = 0;
+  let won = 0, lost = 0, nWon = 0, nLost = 0, pending = 0, best = 0;
+  const ev = [];
   for (const b of bets) {
     if (b.outcome === "void") continue;
-    balance -= b.stake;
     if (b.outcome === "pending") pending += b.stake;
-    else if (b.outcome === "won") { balance += b.credit; won += b.credit - b.stake; nWon++; best = Math.max(best, b.credit - b.stake); }
-    else { lost += b.stake; nLost++; }
+    else if (b.outcome === "won") { ev.push({ t: paidAt(b), d: b.credit - b.stake }); won += b.credit - b.stake; nWon++; best = Math.max(best, b.credit - b.stake); }
+    else { ev.push({ t: paidAt(b), d: -b.stake }); lost += b.stake; nLost++; }
   }
-  if (pid === BANK) for (const b of db.bets) if (b.pid !== BANK) { const s = settle(b); balance += s.cut; won += s.cut; }
-  return { pid, start, balance: r2(balance), won: r2(won), lost, net: r2(won - lost),
+  if (pid === BANK) for (const b of db.bets) if (b.pid !== BANK) { const s = settle(b); if (s.cut) { ev.push({ t: paidAt(b), d: s.cut }); won += s.cut; } }
+  ev.sort((a, b) => a.t - b.t);
+  let realized = start, resets = 0;
+  for (const e of ev) { realized += e.d; if (realized - FLOOR < 1) { realized = RESET; resets++; } }
+  return { pid, start, balance: r2(realized - pending), won: r2(won), lost, net: r2(won - lost), resets,
     nWon, nLost, settled: nWon + nLost, count: bets.length, pending, best: r2(best),
     bets: bets.sort((a, b) => b.createdAt - a.createdAt) };
 }

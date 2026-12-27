@@ -530,3 +530,10 @@ input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--lime); } i
 :root[data-theme=light] .half-note > b, :root[data-theme=light] .half-why { color: #6a1fd6; }
 :root[data-theme=light] .ou-more summary { color: var(--ink-accent); }
 :root[data-theme=light] .pl-lines { background: #00000008; }
+
+/* ---------- v10: puntata scritta a mano */
+.slip label.stake { margin: 6px auto 0; width: max-content; }
+.stake input { width: 4.6ch; padding: 4px 8px; text-align: center; font: 900 3rem/1 var(--display); font-variant-numeric: tabular-nums;
+  color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 16px; -moz-appearance: textfield; appearance: textfield; }
+.stake input::-webkit-outer-spin-button, .stake input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.stake input:focus { outline: none; border-color: #ff2f92; box-shadow: 0 0 0 3px #ff2f9240; }
