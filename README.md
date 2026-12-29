@@ -39,6 +39,7 @@ Compare l'icona col logo del club e il nome **New Magic App**, e si apre a tutto
 ## New Sisal Bar
 
 - Ci si arriva dal tasto **VAI AL NEW SISAL BAR** nell'intro o dalla scheda **Sisal Bar** in basso.
+- Al bancone c'è il **Presidente Erroz**: ha una frase del giorno e commenta ogni schedina in base alla quota. Le frasi sono in cima a `js/president.js`.
 - Si gioca col **proprio giocatore**: lo stesso telefono legato per votare. Chi non l'ha ancora fatto sceglie il nome in **Chi sei?**.
 - Ognuno parte con **100 dollars**, **Caccinho 500**. La puntata minima è **1 dollar**. L'admin può cambiare i dollars di partenza di chiunque da **Admin → giocatore → New Sisal Bar**.
 - **Quanto giocare:** scrivi i dollars a mano nella schedina (o tocca 1, 5, 10, 20, 50). Una giocata va da 1 a 1000 dollars.
@@ -220,6 +221,7 @@ js/config.js       ⚙️ impostazioni (l'unico file da toccare)
 js/store.js        salvataggio dati (Firebase oppure demo locale)
 js/stats.js        calcoli: medie, risultati, schede, controllo "pirla"
 js/time.js         orari in fuso di Roma: prima, durante e dopo la partita
+js/president.js    il Presidente Erroz al bancone del bar e le sue frasi
 js/bets.js         New Sisal Bar: quote, multiple, esiti delle giocate, saldi in Erroz dollars
 js/backup.js       backup Excel per l'admin
 js/xlsx.js         scrive i file Excel (senza librerie)
