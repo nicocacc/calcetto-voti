@@ -10,6 +10,7 @@ import {
 import { runIntro, introMode, setIntroModeLocal } from "./intro.js";
 import { themePref, cycleTheme, themeIcon } from "./theme.js";
 import { photoOf } from "./faces.js";
+import { presidentCounter, presidentSays, lineForOdds, lineForMulti } from "./president.js";
 import { phase, matchTimes, romeToday, hhmm, whenLabel, countdown, DEFAULT_TIME, DEFAULT_DURATION } from "./time.js";
 import { oddsFor, currentOdds, bettingOpen, pickLabel, wallet, startCoins, isFinal, isInvolved, effectiveOdds, maxStake, FLOOR, RESET, LINES_TOT, LINES_PL,
   legOutcome, legSlot, multiQuote, multiMatchId, halfOdds, MULTI_MAX_LEGS } from "./bets.js";
@@ -585,8 +586,7 @@ function barHeader(sub) {
   const tab = (h, l, k) => `<a href="#/bar${h}" class="seg ${sub === k ? "on" : ""}">${l}</a>`;
   return `<section class="sisal">
       <div class="sisal-sign">NEW SISAL BAR</div>
-      <div class="sisal-sub">Scommesse sul calcetto, solo per ridere: si gioca in Erroz dollars 💵</div>
-      ${w ? `<div class="wallet">${coin(30)}<div><b>${fmtC(w.balance)}</b><small>dollars${w.pending ? ` · ${fmtC(w.pending)} in gioco` : ""}</small></div></div>` : ""}
+      ${presidentCounter(w ? `<div class="wallet">${coin(30)}<div><b>${fmtC(w.balance)}</b><small>dollars${w.pending ? ` · ${fmtC(w.pending)} in gioco` : ""}</small></div></div>` : "")}
     </section>
     ${db.betsError ? `<div class="note-ok">Per giocare l'admin deve pubblicare le nuove regole del database (vedi README).</div>` : ""}
     <div class="segmented">${tab("", "Quote", "odds")}${tab("/mine", "Le mie giocate", "mine")}${tab("/ranking", "Classifica", "ranking")}</div>`;
@@ -733,6 +733,7 @@ function openBetSlip(m, market, pick) {
       <div class="grab"></div>
       <div class="slip-head"><small>${esc(m.teams[0].name)} – ${esc(m.teams[1].name)} · ${fmtDate(m.date)} ${esc(m.time)}</small><b>${esc(pickLabel(m, market, pick))}</b></div>
       <div class="slip-odds">Quota ${half ? `<s>${fmt(odds, 2)}</s> <b>${fmt(eff, 2)}</b><small class="half-why">½ giochi questa partita: vincita dimezzata</small>` : `<b>${fmt(odds, 2)}</b>`}</div>
+      ${presidentSays(lineForOdds(odds))}
       <label class="stake">${coin(34)}<input id="stake" type="number" inputmode="numeric" pattern="[0-9]*" min="1" max="${max}" step="1" value="1" aria-label="Dollars da giocare"></label>
       <div class="quick">${[1, 5, 10, 20, 50].map((q) => `<button class="btn ghost" data-sq="${q}">${q}</button>`).join("")}</div>
       <div class="slip-win">Vincita possibile <b>${coin(18)} <span id="slip-win"></span></b></div>
@@ -775,6 +776,7 @@ function openMultiSlip() {
   const me = myPlayerId();
   if (!playerById(me)) return toast("Prima dimmi chi sei", "warn");
   let stakeVal = "1";
+  const says = presidentSays(lineForMulti()); // stessa frase finché la schedina è aperta
   const bg = document.createElement("div");
   bg.className = "sheet-bg";
   const draw = () => {
@@ -793,6 +795,7 @@ function openMultiSlip() {
       ${q.ok ? `<div class="slip-odds">Quota multipla ${involved ? `<s>${fmt(q.odds, 2)}</s> <b>${fmt(eff, 2)}</b><small class="half-why">½ giochi una di queste partite: vincita dimezzata</small>` : `<b>${fmt(q.odds, 2)}</b>`}
         ${q.linked ? `<small class="half-why muted">Giocate della stessa partita legate tra loro: quota corretta</small>` : ""}</div>`
         : `<div class="slip-odds warn">${esc(q.reason)}</div>`}
+      ${q.ok ? says : ""}
       <label class="stake">${coin(34)}<input id="stake" type="number" inputmode="numeric" pattern="[0-9]*" min="1" max="${max}" step="1" value="${esc(stakeVal)}" aria-label="Dollars da giocare"></label>
       <div class="quick">${[1, 5, 10, 20, 50].map((x) => `<button class="btn ghost" data-sq="${x}">${x}</button>`).join("")}</div>
       <div class="slip-win">Vincita possibile <b>${coin(18)} <span id="slip-win"></span></b></div>

@@ -435,7 +435,6 @@ input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--lime); } i
 .sisal-sign { font: 900 clamp(2rem, 10vw, 2.8rem)/1 var(--display); letter-spacing: .04em; color: #ffe9f4;
   text-shadow: 0 0 6px #ff2f92, 0 0 18px #ff2f92, 0 0 34px #7b2cff; animation: neon 4s infinite; }
 @keyframes neon { 0%, 18%, 22%, 100% { opacity: 1; } 20% { opacity: .55; } }
-.sisal-sub { font-size: .84rem; color: #e6d6ff; margin-top: 6px; }
 .wallet { display: inline-flex; align-items: center; gap: 10px; margin-top: 14px; padding: 8px 16px 8px 10px; border-radius: 99px;
   background: #00000055; border: 1px solid #f5c23a66; text-align: left; }
 .wallet b { display: block; font: 900 1.6rem/1 var(--display); color: #ffd75a; }
@@ -594,3 +593,34 @@ main:has(.multi-bar) { padding-bottom: 170px; }
   .motm-p b { font-size: .74rem; }
 }
 .motm-sub { margin: 4px 0 12px; line-height: 1.3; }
+
+/* Presidente Erroz al bancone del New Sisal Bar */
+.sisal{padding:20px 0 0}
+.pres-scene{position:relative;height:226px;margin-top:12px}
+.pres-scene .pres-shelf{position:absolute;left:0;top:2px;width:100%;height:72px;opacity:.5;filter:blur(1px)}
+.pres-fig{position:absolute;left:4px;bottom:36px;width:178px;filter:drop-shadow(0 8px 14px #000a)}
+.pres-svg{display:block;width:100%}
+.pres-bubble{position:relative;background:#fff;color:#1a1026;border-radius:16px;padding:11px 14px 10px;text-align:left}
+.pres-bubble p{margin:0;font:700 1rem/1.25 var(--body)}.pres-bubble small{display:block;margin-top:4px;font:500 .74rem var(--body);color:#6d5f80}
+.pres-bubble:before{content:"";position:absolute;left:-9px;top:26px;border:solid transparent;border-width:7px 10px 7px 0;border-right-color:#fff}
+.pres-scene .pres-bubble{position:absolute;left:178px;right:14px;top:26px}
+.pres-desk{position:absolute;left:0;right:0;bottom:0;height:42px;background:linear-gradient(180deg,#e8b730 0 2px,#7a4a2c 2px 9px,#3a2114 9px,#1f110b);box-shadow:0 -8px 18px #0008}
+.pres-scene .wallet{position:absolute;right:14px;bottom:18px;margin:0;background:#160a24;border-color:#f5c23a;box-shadow:0 6px 14px #0009}
+.pres-says{display:flex;align-items:center;gap:16px;margin:2px 0 14px}
+.pres-av{flex:none;width:84px;height:84px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 30% 20%,#ff2f9288,transparent 60%),#24123c;border:2px solid #ff2f92}
+.pres-av svg{width:100px;margin:2px 0 0 -10px}
+.pres-says .pres-bubble{flex:1}
+:root[data-theme=light] .pres-says .pres-bubble{background:#efe8fa}:root[data-theme=light] .pres-says .pres-bubble:before{border-right-color:#efe8fa}
+.pres-scene .pres-bubble { top: 12px; }
+.sheet.slip { max-height: 100dvh; overflow-y: auto; }
+@media (max-width: 379px) {
+  .pres-fig { left: -4px; width: 164px; }
+  .pres-scene .pres-bubble { left: 158px; right: 10px; padding: 9px 11px 8px; }
+  .pres-scene .pres-bubble p { font-size: .92rem; }
+}
+@media (max-height: 720px) {
+  .pres-says { margin-bottom: 8px; }
+  .pres-av { width: 60px; height: 60px; }
+  .pres-av svg { width: 72px; margin-left: -8px; }
+  .multi .mlegs { max-height: 22vh; }
+}
