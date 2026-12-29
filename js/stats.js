@@ -125,3 +125,55 @@ export function pirlaCheck(ratings) {
 export const voteLabel = (v) =>
   v == null ? "" : v < 4 ? "Disastro" : v < 5 ? "Gravemente insufficiente" : v < 6 ? "Insufficiente" :
   v < 6.5 ? "Sufficiente" : v < 7 ? "Discreto" : v < 8 ? "Buono" : v < 9 ? "Ottimo" : v < 10 ? "Fenomeno" : "Leggenda";
+
+/**
+ * Forma del giocatore: media delle ultime 3 pagelle contro le precedenti
+ * (o contro la media di sempre se ne ha poche). level da -2 (crollo) a +2 (in forma).
+ */
+export function formOf(pid, st = playerStats(pid)) {
+  const r = st.ratings.map((x) => x.avg);
+  if (r.length < 3) return null;
+  const last = r.slice(-3), before = r.slice(0, -3);
+  const recent = last.reduce((a, b) => a + b, 0) / 3;
+  const base = before.length >= 2 ? before.reduce((a, b) => a + b, 0) / before.length : st.avg;
+  const d = recent - base;
+  const level = d >= 0.5 ? 2 : d >= 0.15 ? 1 : d <= -0.5 ? -2 : d <= -0.15 ? -1 : 0;
+  return { level, delta: d, recent, base };
+}
+
+// ---------------------------------------------------------------- SQUADRA DEL MESE
+export const MONTH_FROM = "2026-12";
+export const MONTH_MIN = 3; // partite col voto nel mese per entrare in classifica
+const MESI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"];
+export const monthLabel = (key) => { const [y, mo] = key.split("-"); return `${MESI[+mo - 1]} ${y}`; };
+
+/**
+ * Mesi da dicembre 2026 in poi con almeno una partita giocata, dal più recente.
+ * Per ogni mese: classifica (chi ha almeno 3 partite col voto) e squadra del mese
+ * (i 5 migliori; se in classifica sono meno di 5 si completa con chi ne ha almeno 1).
+ */
+export function monthTeams() {
+  const months = {};
+  for (const m of db.matches) {
+    const key = (m.date || "").slice(0, 7);
+    if (key < MONTH_FROM || !isEnded(m)) continue;
+    const M = (months[key] ||= { key, label: monthLabel(key), matches: 0, rated: 0, rows: {} });
+    M.matches++;
+    if (!votingState(m).resultsVisible) continue;
+    M.rated++;
+    for (const r of matchResults(m)) {
+      if (r.avg == null) continue;
+      const row = (M.rows[r.pid] ||= { pid: r.pid, n: 0, sum: 0, goals: 0, mvp: 0 });
+      row.n++; row.sum += r.avg; row.goals += +statOf(m, r.pid).goals || 0;
+      if (mvpOf(m) === r.pid) row.mvp++;
+    }
+  }
+  const order = (a, b) => b.avg - a.avg || b.n - a.n || b.goals - a.goals;
+  return Object.values(months).sort((a, b) => b.key.localeCompare(a.key)).map((M) => {
+    const rows = Object.values(M.rows).map((r) => ({ ...r, avg: r.sum / r.n }));
+    const ranked = rows.filter((r) => r.n >= MONTH_MIN).sort(order);
+    const rest = rows.filter((r) => r.n < MONTH_MIN).sort(order);
+    const team = [...ranked, ...rest.map((r) => ({ ...r, fill: true }))].slice(0, 5);
+    return { key: M.key, label: M.label, matches: M.matches, rated: M.rated, ranked, team };
+  });
+}

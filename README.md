@@ -29,6 +29,8 @@ Compare l'icona col logo del club e il nome **New Magic App**, e si apre a tutto
 - Quando **hanno votato tutti** compaiono le **pagelle finali**: media togliendo il voto più alto e il più basso, MVP e "Bidone d'oro".
 - Ogni giocatore ha una **scheda stile figurina** (oro da 8 in su, argento da 7,2, bronzo sotto) che si aggiorna da sola con voti, gol, autogol, presenze, vittorie e MVP. Nel sito si vede il **soprannome**.
 - **Ognuno personalizza la propria carta:** dalla scheda Giocatori tocca **Personalizza la tua carta** (o apri la tua carta e tocca **Modifica la mia carta**) e cambia nome, soprannome, foto, ruolo, numero, piede e descrizione. Si può modificare solo la carta del giocatore legato al proprio telefono. Chi non ha ancora votato apre la sua carta e tocca **È la mia carta** per legare il telefono. Voti, gol e statistiche non si possono toccare. L'admin può modificare tutte le carte.
+- **Forma:** sulle carte c'è una freccia: su se le ultime 3 pagelle sono meglio delle precedenti, giù se sono peggio, dritta se è stabile (doppia inclinazione per i cambi grossi).
+- **Squadra del mese:** in home i 5 migliori del mese per media voto, da dicembre 2026, e la pagina **Mesi** con tutti i mesi. Si aggiorna da sola con le date delle partite. In classifica entra chi ha almeno 3 partite col voto nel mese; se non bastano per fare 5, la squadra si completa con chi ne ha giocata almeno una.
 - **Classifiche automatiche** (scheda Classifica): media voto, vittorie, % vittorie (minimo 3 presenze), sconfitte, pareggi, serie di vittorie di fila (la più lunga e quella in corso), gol, MVP, presenze e autogol. Si aggiornano da sole dopo ogni partita; a pari merito stessa posizione.
 - Lo **storico dall'Excel** (partite da settembre a novembre 2026) si importa con un pulsante dall'area admin.
 - **Partite in programma:** l'admin può inserire la partita **prima di giocarla**, con data, ora (di Roma) e durata. Fino al fischio d'inizio in home compare come **Prossima partita**; le **votazioni si aprono da sole a fine partita** (inizio + durata, 60 minuti di base). Resta tutta modificabile dall'admin, prima e dopo.
@@ -51,6 +53,7 @@ Compare l'icona col logo del club e il nome **New Magic App**, e si apre a tutto
 - La quota resta quella del momento in cui giochi. Si gioca **fino al fischio d'inizio**, poi si chiude.
 - **Dimezzatore:** chi gioca la partita su cui scommette vince la metà (la quota conta solo per metà del guadagno: 2,00 diventa 1,50). Così non c'è conflitto di interessi. Vale per le giocate dal 19 dicembre 2026.
 - **Le vincite arrivano da sole appena escono le pagelle**: quando hanno votato tutti o l'admin chiude la votazione. Se serve pagare prima, l'admin spunta **Paga subito le scommesse** nella modifica partita. Una giocata su un giocatore che poi non è in squadra viene rimborsata, e anche le giocate su una partita cancellata.
+- **Multiple:** nella schedina tocca **＋ Aggiungi alla multipla**; in basso compare la barra della multipla con la quota totale. Da 2 a 10 giocate, anche della stessa partita (in una "casella" ne va una sola: per esempio un solo esito, una sola linea di over/under, una sola linea per giocatore). La quota è il prodotto delle quote; se le giocate sono della stessa partita si corregge perché sono legate tra loro (es. "vince Bianchi" e "over 14,5"), e quelle che non possono uscire insieme non si possono giocare. Vince se escono tutte; una giocata rimborsata esce dal conto. Si chiude al fischio d'inizio della prima partita.
 - **Classifica del bar:** saldo, più vinto, più perso, più giocate, % di giocate prese (minimo 3) e colpo grosso.
 - I coins sono finti: niente soldi veri, è solo per ridere.
 
@@ -169,6 +172,8 @@ Se manca un giocatore puoi aggiungerlo al volo dalla stessa schermata. Foto, ruo
 
 **L'admin può correggere tutto, anche le partite passate:** apri la partita → **Modifica partita**. Puoi cambiare squadre, gol, autogol, risultato e campi personalizzati. In **Pagelle e MVP** spunta "Inserisco io le medie" per scrivere le medie a mano (sostituiscono quelle calcolate; lasciando vuoto resta la media dei voti) e scegli l'MVP. Per pubblicare subito le pagelle metti la votazione su **Chiusa**.
 
+**Backup:** Admin → **Scarica backup Excel**. Il primo foglio ("Da compilare") ha lo stesso formato dell'Excel dello storico: Data, Giocatore, Squadra, Voto, Gol, Autogol, Risultato, MVP. Poi ci sono i fogli Partite, Giocatori, Voti, Scommesse e "Backup completo", che contiene tutto il database (anche foto, telefoni legati e impostazioni) per poterlo rimettere com'era. Conviene scaricarlo ogni tanto.
+
 **Se qualcuno sbaglia:** l'admin può **azzerare tutti i voti** della partita dalla sua pagina di modifica.
 
 **Se qualcuno cambia telefono o ha scelto il nome sbagliato:** Admin → tocca il giocatore (🔒 = già legato) → **Sblocca dispositivo**. Alla votazione dopo potrà scegliere di nuovo il nome.
@@ -215,7 +220,9 @@ js/config.js       ⚙️ impostazioni (l'unico file da toccare)
 js/store.js        salvataggio dati (Firebase oppure demo locale)
 js/stats.js        calcoli: medie, risultati, schede, controllo "pirla"
 js/time.js         orari in fuso di Roma: prima, durante e dopo la partita
-js/bets.js         New Sisal Bar: quote, esiti delle giocate, saldi in 67 coins
+js/bets.js         New Sisal Bar: quote, multiple, esiti delle giocate, saldi in 67 coins
+js/backup.js       backup Excel per l'admin
+js/xlsx.js         scrive i file Excel (senza librerie)
 data/storico.json  partite passate dall'Excel, da importare dall'area admin
 js/app.js          schermate e navigazione
 js/intro.js        intro allo stadio (squadra, coppa, pubblico, presidente, bar)

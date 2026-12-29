@@ -15,7 +15,8 @@ import { phase, matchTimes, isEnded } from "./time.js";
 
 export const LINES_TOT = Array.from({ length: 15 }, (_, i) => 6.5 + i); // over/under 6.5 … 20.5
 export const LINES_PL = [0.5, 1.5, 2.5, 3.5, 4.5];                       // over/under gol marcatore
-export const MARKETS = ["1x2", "dc", "gg", "ou", "og", "pou", "scorer"]; // "scorer" = vecchio "segna sì"
+export const MARKETS = ["1x2", "dc", "gg", "ou", "og", "pou", "scorer", "multi"]; // "scorer" = vecchio "segna sì"
+export const MULTI_MAX_LEGS = 10, MULTI_MAX_ODDS = 1000;
 const MARGIN = 1.07, MARGIN_PL = 1.1, PRIOR = 2, OG_PRIOR = 10, BETA = 1.2;
 const MIN_ODDS = 1.01, MAX_ODDS = 50;
 // Regole del banco valide per le giocate fatte da qui in poi (19 dic 2026).
@@ -36,6 +37,7 @@ export function pickLabel(m, market, pick) {
     case "og": return pick === "SI" ? "Autogol: sì" : "Autogol: no";
     case "pou": { const [pid, k] = pick.split(":"); return `${dn(playerById(pid))} ${k[0] === "O" ? "over" : "under"} ${ln(k.slice(1))} gol`; }
     case "scorer": return `Segna ${dn(playerById(pick))}`;
+    case "multi": return `Multipla · ${pick} eventi`;
   }
   return pick;
 }
@@ -73,7 +75,8 @@ function paceGrid(k, n = 41) {
  * Quote di una partita con le squadre già fatte (null se manca una squadra).
  * { markets: { "1x2": { "1": {p, o}, … }, dc, gg, ou, og }, players: [{ pid, team, mu, lines: { "O0.5": {p, o}, … } }], goals, total }
  */
-export function oddsFor(m) {
+/** Parametri del modello per una partita: gol attesi di ogni giocatore, autogol, ritmo. */
+function modelFor(m) {
   if (!m?.teams?.[0]?.players?.length || !m.teams[1].players?.length) return null;
   const Lg = league();
   const info = {};
@@ -91,8 +94,15 @@ export function oddsFor(m) {
   const d = str[0] - str[1];
   const adj = [Math.exp(BETA * d), Math.exp(-BETA * d)];
   const l0 = Math.max(.3, lam[0] * adj[0] + lamOg / 2), l1 = Math.max(.3, lam[1] * adj[1] + lamOg / 2);
+  const mus = participants(m).map((pid) => ({ pid, team: info[pid].t, mu: info[pid].gpg * adj[info[pid].t] }));
+  return { k: Lg.k, l0, l1, lamOg, mus };
+}
 
-  const { pts, ws } = paceGrid(Lg.k);
+export function oddsFor(m) {
+  const md = modelFor(m);
+  if (!md) return null;
+  const { l0, l1, lamOg } = md;
+  const { pts, ws } = paceGrid(md.k);
   const gmax = pts[pts.length - 1], lm = Math.max(l0, l1) * gmax;
   const N = Math.min(140, Math.ceil(lm + 8 * Math.sqrt(lm) + 10));
   const tot = new Array(2 * N + 1).fill(0);
@@ -123,9 +133,7 @@ export function oddsFor(m) {
     for (let n = 0; n < L; n++) under += tot[n] / Z;
     markets.ou["O" + L] = pk(1 - under); markets.ou["U" + L] = pk(under);
   }
-  const players = participants(m).map((pid) => {
-    const { t, gpg } = info[pid];
-    const mu = gpg * adj[t];
+  const players = md.mus.map(({ pid, team: t, mu }) => {
     const cdf = new Array(LINES_PL.length).fill(0); // P(gol <= k) per k = 0..4
     for (let gi = 0; gi < pts.length; gi++) {
       const P = poisson(mu * pts[gi], LINES_PL.length);
@@ -163,8 +171,8 @@ export const halfOdds = (odds) => r2(1 + (odds - 1) / 2);
 /** Quota che vale davvero per questo giocatore. */
 export const effectiveOdds = (m, pid, odds) => (isInvolved(m, pid) ? halfOdds(odds) : odds);
 
-/** "pending" | "won" | "lost" | "void" (rimborsata) */
-export function betOutcome(b) {
+/** Esito di una singola scelta (anche dentro una multipla): "pending" | "won" | "lost" | "void". */
+export function legOutcome(b) {
   const m = db.matches.find((x) => x.id === b.matchId);
   if (!m) return "void";
   const who = b.market === "scorer" ? b.pick : b.market === "pou" ? b.pick.split(":")[0] : null;
@@ -185,13 +193,29 @@ export function betOutcome(b) {
   return win ? "won" : "lost";
 }
 
+/** Multipla: persa appena una scelta è persa, vinta quando sono vinte tutte (le rimborsate non contano). */
+function multiOutcome(b) {
+  const outs = (b.legs || []).map(legOutcome);
+  if (outs.includes("lost")) return "lost";
+  if (outs.includes("pending")) return "pending";
+  return outs.includes("won") ? "won" : "void";
+}
+/** "pending" | "won" | "lost" | "void" (rimborsata) */
+export const betOutcome = (b) => (b.market === "multi" ? multiOutcome(b) : legOutcome(b));
+
 /** Esito completo di una giocata: quota valida, vincita mostrata e quanto torna davvero. */
 export function settle(b) {
   const outcome = betOutcome(b);
-  const m = db.matches.find((x) => x.id === b.matchId);
   const fresh = (b.createdAt || 0) >= RULES_FROM;
-  const half = fresh && isInvolved(m, b.pid);
-  const odds = half ? halfOdds(b.odds) : b.odds;
+  let base = b.odds, mids = [b.matchId];
+  if (b.market === "multi") {
+    mids = (b.legs || []).map((l) => l.matchId);
+    // le scelte rimborsate escono dal conto
+    for (const l of b.legs || []) if (legOutcome(l) === "void") base /= l.odds || 1;
+    base = r2(Math.max(MIN_ODDS, base));
+  }
+  const half = fresh && mids.some((id) => isInvolved(db.matches.find((x) => x.id === id), b.pid));
+  const odds = half ? halfOdds(base) : base;
   const gross = r2(b.stake * odds);
   let credit = 0, cut = 0;
   if (outcome === "void") credit = b.stake;
@@ -210,13 +234,104 @@ export function startCoins(pid) {
   return CONFIG.coins?.special?.[pid] ?? CONFIG.coins?.start ?? 100;
 }
 
+// ---------------------------------------------------------------- MULTIPLE
+// Quota di una multipla = prodotto delle quote. Le scelte della STESSA partita però sono
+// legate (es. "vince Bianchi" e "over 14,5"): per quelle la quota si corregge con la
+// probabilità che escano davvero insieme, simulata col modello (stesso seme = stesso risultato).
+function rng(seed) {
+  return () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+const hash = (str) => { let h = 2166136261; for (let i = 0; i < str.length; i++) h = Math.imul(h ^ str.charCodeAt(i), 16777619); return h >>> 0; };
+function gammaMean1(k, rnd) { // Marsaglia-Tsang, forma k, media 1
+  const d = k - 1 / 3, c = 1 / Math.sqrt(9 * d);
+  for (;;) {
+    let x, v;
+    do { const u1 = rnd() || 1e-12, u2 = rnd(); x = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2); v = 1 + c * x; } while (v <= 0);
+    v = v * v * v; const u = rnd();
+    if (u < 1 - 0.0331 * x ** 4 || Math.log(u) < 0.5 * x * x + d * (1 - v + Math.log(v))) return (d * v) / k;
+  }
+}
+function poissonDraw(mu, rnd) { const L = Math.exp(-mu); let k = 0, p = rnd(); while (p > L) { k++; p *= rnd(); } return k; }
+
+/** Una partita simulata: gol di ognuno, autogol per squadra, punteggio. */
+function legWins(l, sim) {
+  const [a, c] = sim.score;
+  switch (l.market) {
+    case "1x2": return l.pick === "1" ? a > c : l.pick === "2" ? c > a : a === c;
+    case "dc": return l.pick === "1X" ? a >= c : l.pick === "X2" ? c >= a : a !== c;
+    case "gg": return (a > 0 && c > 0) === (l.pick === "GG");
+    case "ou": { const L = +l.pick.slice(1); return l.pick[0] === "O" ? a + c > L : a + c < L; }
+    case "og": return (sim.og[0] + sim.og[1] > 0) === (l.pick === "SI");
+    case "pou": { const [pid, k] = l.pick.split(":"), g = sim.goals[pid] || 0, L = +k.slice(1); return k[0] === "O" ? g > L : g < L; }
+  }
+  return false;
+}
+const jointCache = new Map();
+/** Correzione per le scelte di una stessa partita: P(singole) / P(tutte insieme). */
+function sameMatchFactor(m, legs) {
+  if (legs.length < 2) return 1;
+  const md = modelFor(m);
+  if (!md) return null;
+  const key = m.id + JSON.stringify(md) + legs.map((l) => l.market + l.pick).sort().join(",");
+  if (jointCache.has(key)) return jointCache.get(key);
+  const rnd = rng(hash(key)), N = 20000;
+  const hits = new Array(legs.length).fill(0);
+  let all = 0;
+  for (let n = 0; n < N; n++) {
+    const g = gammaMean1(md.k, rnd), goals = {}, score = [0, 0];
+    for (const x of md.mus) { const k = poissonDraw(x.mu * g, rnd); goals[x.pid] = k; score[x.team] += k; }
+    const og = [poissonDraw(md.lamOg / 2 * g, rnd), poissonDraw(md.lamOg / 2 * g, rnd)];
+    score[0] += og[1]; score[1] += og[0];
+    const sim = { goals, og, score };
+    let ok = true;
+    legs.forEach((l, i) => { if (legWins(l, sim)) hits[i]++; else ok = false; });
+    if (ok) all++;
+  }
+  // meno di 3 casi su 20.000: non possono (quasi) uscire insieme
+  const f = all < 3 ? 0 : hits.reduce((a, h) => a * (h / N), 1) / (all / N);
+  if (jointCache.size > 200) jointCache.clear();
+  jointCache.set(key, f);
+  return f;
+}
+/** Le due scelte si escludono a vicenda nello stesso "posto" (stesso mercato, stesso giocatore). */
+export const legSlot = (l) => `${l.matchId}|${l.market === "dc" ? "1x2" : l.market}${l.market === "pou" ? "|" + l.pick.split(":")[0] : ""}`;
+
+/**
+ * Quota di una multipla con le quote attuali.
+ * { ok, odds, legs: [{ ...leg, odds, open }], reason }
+ */
+export function multiQuote(legs) {
+  const out = legs.map((l) => { const m = db.matches.find((x) => x.id === l.matchId); return { ...l, odds: m ? currentOdds(m, l.market, l.pick) : null, open: !!m && bettingOpen(m) }; });
+  if (out.length < 2) return { ok: false, odds: out[0]?.odds || 0, legs: out, reason: "Aggiungi almeno 2 giocate" };
+  if (out.length > MULTI_MAX_LEGS) return { ok: false, odds: 0, legs: out, reason: `Massimo ${MULTI_MAX_LEGS} giocate` };
+  if (out.some((l) => !l.open || !l.odds)) return { ok: false, odds: 0, legs: out, reason: "Una partita è già iniziata: togli quella giocata" };
+  let odds = out.reduce((a, l) => a * l.odds, 1);
+  const byMatch = {};
+  for (const l of out) (byMatch[l.matchId] ||= []).push(l);
+  for (const [mid, ls] of Object.entries(byMatch)) {
+    const f = sameMatchFactor(db.matches.find((x) => x.id === mid), ls);
+    if (!f) return { ok: false, odds: 0, legs: out, reason: "Queste giocate non possono uscire insieme" };
+    odds *= f;
+  }
+  odds = r2(Math.min(MULTI_MAX_ODDS, Math.max(MIN_ODDS, odds)));
+  return { ok: true, odds, legs: out, linked: Object.values(byMatch).some((ls) => ls.length > 1) };
+}
+/** Partita da cui parte la multipla (la prima che inizia): lì si chiudono le giocate. */
+export const multiMatchId = (legs) => [...legs].sort((a, b) => matchTimes(db.matches.find((x) => x.id === a.matchId)).start - matchTimes(db.matches.find((x) => x.id === b.matchId)).start)[0]?.matchId;
+
 // Saldo: si può andare sotto zero e continuare a giocare, fino a −999. Se le giocate
 // perse portano a −999 (o sotto) si riparte da −100. Il ripescaggio scatta solo sulle
 // perdite vere, a partita pagata: le puntate ancora in corso non si cancellano.
 export const FLOOR = -999, RESET = -100, MAX_STAKE = 1000;
 /** Puntata massima con questo saldo (0 = per ora non si può giocare). */
 export const maxStake = (balance) => Math.max(0, Math.min(MAX_STAKE, Math.floor(balance - FLOOR + 1e-9)));
-const paidAt = (b) => { const m = db.matches.find((x) => x.id === b.matchId); return Math.max(m ? matchTimes(m).end : 0, b.createdAt || 0); };
+const endOf = (id) => { const m = db.matches.find((x) => x.id === id); return m ? matchTimes(m).end : 0; };
+function paidAt(b) {
+  if (b.market !== "multi") return Math.max(endOf(b.matchId), b.createdAt || 0);
+  const legs = b.legs || [], lost = legs.filter((l) => legOutcome(l) === "lost");
+  const ends = (lost.length ? lost : legs).map((l) => endOf(l.matchId));
+  return Math.max(lost.length ? Math.min(...ends) : Math.max(...ends), b.createdAt || 0);
+}
 
 /**
  * Portafoglio di un giocatore, sempre ricalcolato da zero rifacendo la storia in ordine

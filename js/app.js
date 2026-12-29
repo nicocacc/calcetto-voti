@@ -5,13 +5,15 @@ import {
 } from "./store.js";
 import {
   ROLES, fmt, dn, participants, teamOf, statOf, playerById, score, votingState, matchResults, sortedMatches,
-  playerStats, cardTier, pirlaCheck, voteLabel, mvpOf,
+  playerStats, cardTier, pirlaCheck, voteLabel, mvpOf, formOf, monthTeams, MONTH_MIN,
 } from "./stats.js";
 import { runIntro, introMode, setIntroModeLocal } from "./intro.js";
 import { themePref, cycleTheme, themeIcon } from "./theme.js";
 import { photoOf } from "./faces.js";
 import { phase, matchTimes, romeToday, hhmm, whenLabel, countdown, DEFAULT_TIME, DEFAULT_DURATION } from "./time.js";
-import { oddsFor, currentOdds, bettingOpen, pickLabel, wallet, startCoins, isFinal, isInvolved, effectiveOdds, maxStake, FLOOR, RESET, LINES_TOT, LINES_PL } from "./bets.js";
+import { oddsFor, currentOdds, bettingOpen, pickLabel, wallet, startCoins, isFinal, isInvolved, effectiveOdds, maxStake, FLOOR, RESET, LINES_TOT, LINES_PL,
+  legOutcome, legSlot, multiQuote, multiMatchId, halfOdds, MULTI_MAX_LEGS } from "./bets.js";
+import { downloadBackup } from "./backup.js";
 
 const $app = document.getElementById("app");
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -194,6 +196,37 @@ function matchRow(m) {
 
 const adminLink = () => "";
 
+// --------------------------------------------------------------- SQUADRA DEL MESE
+const capFirst = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+function monthTeam(M) {
+  return `<div class="motm">${M.team.map((r, i) => { const p = playerById(r.pid); return p ? `<a class="motm-p ${i === 0 ? "first" : ""}" href="#/player/${p.id}">
+      <span class="motm-n">${i + 1}</span>${avatar(p, "#163326", "lg")}<b>${esc(dn(p))}</b><span class="rate ${cardTier(r.avg)}">${fmt(r.avg, 2)}</span>
+      <small>${r.n} ${r.n === 1 ? "partita" : "partite"}${r.fill ? "*" : ""}</small></a>` : ""; }).join("")}</div>
+    ${M.team.some((r) => r.fill) ? `<p class="muted small">* meno di ${MONTH_MIN} partite nel mese: entra in squadra ma non in classifica.</p>` : ""}`;
+}
+function monthBlock() {
+  const months = monthTeams().filter((M) => M.team.length);
+  if (!months.length) return "";
+  const M = months[0], live = M.key === romeToday().slice(0, 7);
+  return `<div class="sec-head"><h2>Squadra del mese</h2><a href="#/month">Mesi →</a></div>
+    <p class="muted small motm-sub">${capFirst(M.label)} · ${live ? "in corso" : "finale"} · ${M.matches} ${M.matches === 1 ? "partita" : "partite"}</p>
+    ${monthTeam(M)}`;
+}
+function viewMonths() {
+  const months = monthTeams();
+  const now = romeToday().slice(0, 7);
+  return layout(`<a href="#/" class="back">← Partite</a><h1>Squadra del mese</h1>
+    <p class="muted small">Si aggiorna da sola con le pagelle del mese. In classifica entra chi ha almeno ${MONTH_MIN} partite col voto nel mese; in squadra vanno i 5 migliori (se non bastano, anche chi ne ha giocata una).</p>
+    ${months.map((M) => `<section class="month">
+      <div class="sec-head"><h2>${capFirst(M.label)}</h2><span class="tag ${M.key === now ? "live" : "hist"}">${M.key === now ? "<i></i>In corso" : "Finale"} · ${M.matches} ${M.matches === 1 ? "partita" : "partite"}</span></div>
+      ${M.team.length ? monthTeam(M) : `<p class="muted">Pagelle non ancora uscite.</p>`}
+      ${M.ranked.length ? `<div class="ltable mrank"><div class="lrow lhead"><span>#</span><span>Giocatore</span><span>Media</span><span>PG</span><span>Gol</span><span>MVP</span></div>
+        ${M.ranked.map((r, i) => { const p = playerById(r.pid); return p ? `<a class="lrow" href="#/player/${p.id}"><span class="pos">${i + 1}</span><span class="tp">${avatar(p, "#163326", "sm")}<span>${esc(dn(p))}</span></span><span><b class="mainv">${fmt(r.avg, 2)}</b></span><span>${r.n}</span><span>${r.goals}</span><span>${r.mvp}</span></a>` : ""; }).join("")}</div>`
+        : `<p class="muted small">Ancora nessuno con ${MONTH_MIN} partite col voto in questo mese.</p>`}
+    </section>`).join("") || `<div class="empty">Le squadre del mese partono da dicembre 2026.</div>`}
+  `, "home");
+}
+
 function viewHome(all = false) {
   const all_ = sortedMatches();
   if (!all_.length) return layout(`<div class="empty">Nessuna partita ancora.${db.admin ? ` <a href="#/admin/match/new">Creane una</a>` : ""}</div>${adminLink()}`, "home");
@@ -209,6 +242,7 @@ function viewHome(all = false) {
     ${top.length ? `<div class="sec-head"><h2>I migliori <small class="muted small">(min. 3 partite)</small></h2><a href="#/ranking">Classifica →</a></div>
       <div class="podium">${top.map((r, i) => `<a href="#/player/${r.p.id}" class="pod pod${i + 1}">
         <span class="pod-n">${i + 1}</span>${avatar(r.p, "#163326", "lg")}<b>${esc(dn(r.p))}</b><span class="rate ${cardTier(r.st.avg)}">${fmt(r.st.avg, 2)}</span></a>`).join("")}</div>` : ""}
+    ${all ? "" : monthBlock()}
     <div class="sec-head"><h2>${all ? "Tutte le partite" : "Partite precedenti"}</h2>${!all && rest.length > shown.length ? `<a href="#/matches">Tutte (${list.length}) →</a>` : ""}</div>
     <div class="mlist">${shown.map(matchRow).join("") || `<p class="muted">Nessun'altra partita.</p>`}</div>
     ${adminLink()}
@@ -426,12 +460,14 @@ async function submitVote(m, voterId) {
 }
 
 // --------------------------------------------------------------- GIOCATORI
+const FORM = { 2: "in grande forma", 1: "in crescita", 0: "stabile", "-1": "in calo", "-2": "in crisi" };
+const formArrow = (f, cls = "pc-form") => (f ? `<div class="${cls} f${f.level < 0 ? "m" + -f.level : f.level}" title="Forma: ${FORM[f.level]}"><i>➜</i></div>` : "");
 function playerCard(p, big = false) {
   const st = playerStats(p.id);
   return `<a class="pcard ${cardTier(st.avg)} ${big ? "big" : ""}" href="#/player/${p.id}">
       <div class="pc-shine"></div>
       <div class="pc-top"><div class="pc-rate">${st.avg == null ? "–" : fmt(st.avg)}</div><div class="pc-role">${esc(p.role || "")}</div>
-        ${p.number ? `<div class="pc-num">${esc(p.number)}</div>` : ""}</div>
+        ${p.number ? `<div class="pc-num">${esc(p.number)}</div>` : ""}${formArrow(formOf(p.id, st))}</div>
       <div class="pc-photo">${photoOf(p) ? `<img src="${esc(photoOf(p))}" alt="">` : `<span>${esc(initials(dn(p)))}</span>`}</div>
       <div class="pc-name">${esc(dn(p))}</div>
       <div class="pc-stats">
@@ -464,6 +500,7 @@ function viewPlayer(id) {
         <h1>${esc(dn(p))}</h1>
         ${p.nickname && p.nickname !== p.name ? `<div class="muted">${esc(p.name)}</div>` : ""}
         <div class="small">${ROLES[p.role] || ""}${p.foot ? " · piede " + esc(p.foot.toLowerCase()) : ""}</div>
+        ${(() => { const f = formOf(id, st); return f ? `<div class="form-line">${formArrow(f, "form-ic")}<span><b>Forma: ${FORM[f.level]}</b><small>ultime 3 pagelle ${fmt(f.recent, 2)} · prima ${fmt(f.base, 2)}</small></span></div>` : ""; })()}
         ${p.bio ? `<p class="notes">${esc(p.bio)}</p>` : ""}
         <div class="pactions">
           ${myPlayerId() === id ? `<a class="btn primary small" href="#/player/${id}/edit">✏️ Modifica la mia carta</a>` : ""}
@@ -562,6 +599,27 @@ function barWho() {
 }
 const pctOf = (p) => (p < 0.01 ? "<1%" : p > 0.99 ? ">99%" : Math.round(p * 100) + "%");
 let barSel = {}; // partita -> giocatore aperto in "over/under gol marcatore"
+// Multipla in costruzione: resta su questo telefono finché non la giochi.
+const MULTI_KEY = "nm-multi";
+const multiLegs = () => { try { return JSON.parse(localStorage.getItem(MULTI_KEY) || "[]").filter((l) => l && l.matchId && l.market && l.pick); } catch { return []; } };
+const setMulti = (legs) => localStorage.setItem(MULTI_KEY, JSON.stringify(legs));
+const inMulti = (mid, market, pick) => multiLegs().some((l) => l.matchId === mid && l.market === market && l.pick === pick);
+function addToMulti(leg) {
+  const legs = multiLegs(), slot = legSlot(leg);
+  const same = legs.find((l) => legSlot(l) === slot);
+  if (!same && legs.length >= MULTI_MAX_LEGS) return toast(`Massimo ${MULTI_MAX_LEGS} giocate in una multipla`, "err");
+  setMulti([...legs.filter((l) => legSlot(l) !== slot), leg]);
+  toast(same ? "Sostituita nella multipla" : `Aggiunta alla multipla (${legs.length + (same ? 0 : 1)})`);
+}
+function multiBar() {
+  // via le giocate di partite già iniziate o cancellate
+  const legs = multiLegs().filter((l) => { const m = db.matches.find((x) => x.id === l.matchId); return m && bettingOpen(m); });
+  if (legs.length !== multiLegs().length) setMulti(legs);
+  if (!legs.length) return "";
+  const q = multiQuote(legs);
+  return `<button class="multi-bar" data-multiopen><span class="mb-ic">🧾</span><span><b>Multipla · ${legs.length} ${legs.length === 1 ? "giocata" : "giocate"}</b>
+    <small>${legs.length < 2 ? "Aggiungine almeno un'altra" : q.ok ? `Quota ${fmt(q.odds, 2)}` : esc(q.reason)}</small></span><span class="mb-go">Apri ›</span></button>`;
+}
 const ln = (x) => String(x).replace(".", ",");
 function betCard(m) {
   const o = oddsFor(m), { start } = matchTimes(m), me = myPlayerId();
@@ -570,14 +628,14 @@ function betCard(m) {
       <a href="#/match/${m.id}" class="small">Squadre →</a></div>`;
   if (!o) return `<section class="betcard">${head}<p class="muted small">Le quote escono appena l'admin fa le squadre.</p></section>`;
   const odd = (market, pick, label, x = o.markets[market][pick]) =>
-    `<button class="odd" data-bet="${m.id}|${market}|${pick}"><small>${label}</small><b>${fmt(x.o, 2)}</b><em>${pctOf(x.p)}</em></button>`;
+    `<button class="odd ${inMulti(m.id, market, pick) ? "inmulti" : ""}" data-bet="${m.id}|${market}|${pick}"><small>${label}</small><b>${fmt(x.o, 2)}</b><em>${pctOf(x.p)}</em></button>`;
   const row = (market, picks, names = {}) => `<div class="odds-row n${picks.length}">${picks.map((k) => odd(market, k, names[k] || k)).join("")}</div>`;
   const ouRow = (L) => `<div class="ou-row"><span>${ln(L)}</span>${odd("ou", "O" + L, "Over")}${odd("ou", "U" + L, "Under")}</div>`;
   // le 5 linee più equilibrate in vista, le altre dentro "tutte le linee"
   const near = [...LINES_TOT].sort((a, b) => Math.abs(o.markets.ou["O" + a].p - .5) - Math.abs(o.markets.ou["O" + b].p - .5)).slice(0, 5).sort((a, b) => a - b);
   const rest = LINES_TOT.filter((L) => !near.includes(L));
   const sel = o.players.find((x) => x.pid === barSel[m.id]);
-  const plOdd = (x, k, label) => `<button class="odd" data-bet="${m.id}|pou|${x.pid}:${k}"><small>${label}</small><b>${fmt(x.lines[k].o, 2)}</b><em>${pctOf(x.lines[k].p)}</em></button>`;
+  const plOdd = (x, k, label) => `<button class="odd ${inMulti(m.id, "pou", x.pid + ":" + k) ? "inmulti" : ""}" data-bet="${m.id}|pou|${x.pid}:${k}"><small>${label}</small><b>${fmt(x.lines[k].o, 2)}</b><em>${pctOf(x.lines[k].p)}</em></button>`;
   const involved = me && isInvolved(m, me);
   return `<section class="betcard">${head}
     ${involved ? `<div class="half-note"><b>½</b><span>Giochi questa partita: per evitare conflitti di interesse le tue vincite qui sono <b>dimezzate</b>.</span></div>` : ""}
@@ -605,10 +663,14 @@ function viewBar() {
     ${playerById(me) ? "" : barWho()}
     ${live.map((m) => `<div class="note-ok">⚽ ${esc(m.teams[0].name)} – ${esc(m.teams[1].name)} è in corso: scommesse chiuse.</div>`).join("")}
     ${ups.map(betCard).join("") || `<div class="empty">Nessuna partita in programma.<br><small>Quando l'admin inserisce la prossima con le squadre, qui escono le quote.</small></div>`}
+    ${playerById(me) ? multiBar() : ""}
     <p class="muted small">Le quote si calcolano da sole dallo storico: gol e vittorie di ogni giocatore e quanti gol si fanno di solito nelle nostre partite. Si gioca fino al fischio d'inizio, minimo 1 coin. Chi gioca la partita vince la metà. Le vincite arrivano appena escono le pagelle (o l'admin chiude la partita).</p>
   `, "bar");
 }
 const OUT = { pending: "In gioco", won: "Vinta", lost: "Persa", void: "Rimborsata" };
+const LEG_IC = { pending: "⏳", won: "✓", lost: "✗", void: "↺" };
+const multiLegsList = (b) => `<ul class="mlist-legs">${(b.legs || []).map((l) => { const m = db.matches.find((x) => x.id === l.matchId), o = legOutcome(l);
+  return `<li class="${o}"><i>${LEG_IC[o]}</i>${esc(pickLabel(m, l.market, l.pick))} <em>${fmt(l.odds, 2)}</em></li>`; }).join("")}</ul>`;
 function viewBarMine() {
   const me = myPlayerId();
   if (!playerById(me)) return layout(`${barHeader("mine")}${barWho()}`, "bar");
@@ -623,7 +685,7 @@ function viewBarMine() {
     <h2>Le mie giocate</h2>
     <div class="slips">${w.bets.map((b) => { const m = db.matches.find((x) => x.id === b.matchId); return `
       <div class="slip-row ${b.outcome}">
-        <div><b>${esc(pickLabel(m, b.market, b.pick))}</b><small>${m ? `${esc(m.teams[0].name)} – ${esc(m.teams[1].name)} · ${fmtDate(m.date)}` : "Partita eliminata"}</small></div>
+        <div><b>${esc(pickLabel(m, b.market, b.pick))}</b>${b.market === "multi" ? multiLegsList(b) : `<small>${m ? `${esc(m.teams[0].name)} – ${esc(m.teams[1].name)} · ${fmtDate(m.date)}` : "Partita eliminata"}</small>`}</div>
         <div class="r"><span class="tag ${b.outcome}">${b.half ? "½ " : ""}${OUT[b.outcome]}</span><small>${b.stake} × ${fmt(b.effOdds, 2)}${b.outcome === "won" ? ` = <b>${fmtC(b.gross)}</b>` : b.outcome === "pending" ? ` → ${fmtC(b.gross)}` : ""}</small></div>
       </div>`; }).join("") || `<div class="empty">Nessuna giocata. Vai su <a href="#/bar">Quote</a> e tenta la fortuna.</div>`}</div>
     <p class="muted small">Si parte con ${fmtC(w.start)} 67 coins. Si può giocare anche sotto zero, fino a ${FLOOR}; se le giocate perse ti portano lì si riparte da ${RESET}.${w.resets ? ` Ti è già successo ${w.resets === 1 ? "una volta" : w.resets + " volte"}.` : ""} ½ = giocata su una partita in cui giochi: vincita dimezzata.</p>
@@ -676,6 +738,7 @@ function openBetSlip(m, market, pick) {
       <div class="slip-win">Vincita possibile <b>${coin(18)} <span id="slip-win"></span></b></div>
       <div class="muted small center" id="slip-bal"></div>
       <button class="btn bar block big" data-play></button>
+      <button class="btn ghost block" data-addmulti>＋ Aggiungi alla multipla${multiLegs().length ? ` (${multiLegs().length})` : ""}</button>
     </div>`;
   const $in = bg.querySelector("#stake"), $btn = bg.querySelector("[data-play]");
   const read = () => { const v = $in.value.trim(); return /^\d+$/.test(v) ? +v : NaN; };
@@ -694,6 +757,7 @@ function openBetSlip(m, market, pick) {
     if (e.target === bg) return bg.remove();
     const sq = e.target.closest("[data-sq]")?.dataset.sq;
     if (sq) { $in.value = Math.min(max, +sq); update(); }
+    else if (e.target.closest("[data-addmulti]")) { addToMulti({ matchId: m.id, market, pick }); bg.remove(); rerender(); }
     else if (e.target.closest("[data-play]")) {
       const stake = read();
       if (!(stake >= 1 && stake <= max)) return toast(`Puoi giocare da 1 a ${max} coins`, "err");
@@ -702,6 +766,74 @@ function openBetSlip(m, market, pick) {
         await addBet({ pid: me, matchId: m.id, market, pick, odds, stake, createdAt: Date.now() });
         bg.remove(); toast(`Giocata! Se vinci prendi ${fmtC(Math.round(stake * eff * 100) / 100)} 67 coins`);
       } catch (err) { $btn.disabled = false; toast(err.message, "err"); }
+    }
+  });
+  document.body.appendChild(bg);
+}
+
+function openMultiSlip() {
+  const me = myPlayerId();
+  if (!playerById(me)) return toast("Prima dimmi chi sei", "warn");
+  let stakeVal = "1";
+  const bg = document.createElement("div");
+  bg.className = "sheet-bg";
+  const draw = () => {
+    const legs = multiLegs();
+    if (!legs.length) { bg.remove(); rerender(); return; }
+    const q = multiQuote(legs);
+    const involved = q.legs.some((l) => isInvolved(db.matches.find((x) => x.id === l.matchId), me));
+    const eff = involved ? halfOdds(q.odds) : q.odds;
+    const w0 = wallet(me), max = maxStake(w0.balance);
+    bg.innerHTML = `<div class="sheet slip multi">
+      <div class="grab"></div>
+      <div class="slip-head"><small>Multipla · vince se escono tutte</small><b>${legs.length} ${legs.length === 1 ? "giocata" : "giocate"}</b></div>
+      <div class="mlegs">${q.legs.map((l, i) => { const m = db.matches.find((x) => x.id === l.matchId); return `<div class="mleg ${l.open ? "" : "closed"}">
+        <div><b>${esc(pickLabel(m, l.market, l.pick))}</b><small>${m ? `${esc(m.teams[0].name)} – ${esc(m.teams[1].name)} · ${fmtDate(m.date)}` : "Partita eliminata"}${l.open ? "" : " · chiusa"}</small></div>
+        <span class="mleg-o">${l.odds ? fmt(l.odds, 2) : "–"}</span><button class="mleg-x" data-mrm="${i}" aria-label="Togli">✕</button></div>`; }).join("")}</div>
+      ${q.ok ? `<div class="slip-odds">Quota multipla ${involved ? `<s>${fmt(q.odds, 2)}</s> <b>${fmt(eff, 2)}</b><small class="half-why">½ giochi una di queste partite: vincita dimezzata</small>` : `<b>${fmt(q.odds, 2)}</b>`}
+        ${q.linked ? `<small class="half-why muted">Giocate della stessa partita legate tra loro: quota corretta</small>` : ""}</div>`
+        : `<div class="slip-odds warn">${esc(q.reason)}</div>`}
+      <label class="stake">${coin(34)}<input id="stake" type="number" inputmode="numeric" pattern="[0-9]*" min="1" max="${max}" step="1" value="${esc(stakeVal)}" aria-label="Coins da giocare"></label>
+      <div class="quick">${[1, 5, 10, 20, 50].map((x) => `<button class="btn ghost" data-sq="${x}">${x}</button>`).join("")}</div>
+      <div class="slip-win">Vincita possibile <b>${coin(18)} <span id="slip-win"></span></b></div>
+      <div class="muted small center" id="slip-bal"></div>
+      <button class="btn bar block big" data-play></button>
+      <button class="btn ghost danger block" data-mclear>Svuota multipla</button>
+    </div>`;
+    const $in = bg.querySelector("#stake"), $btn = bg.querySelector("[data-play]");
+    const read = () => { const v = $in.value.trim(); return /^\d+$/.test(v) ? +v : NaN; };
+    const update = () => {
+      stakeVal = $in.value;
+      const st = read(), ok = q.ok && st >= 1 && st <= max;
+      bg.querySelector("#slip-win").textContent = fmtC(ok ? Math.round(st * eff * 100) / 100 : 0);
+      bg.querySelector("#slip-bal").textContent = `Saldo: ${fmtC(w0.balance)} 67 coins${ok ? ` · dopo la giocata: ${fmtC(Math.round((w0.balance - st) * 100) / 100)}` : ""}`;
+      bg.querySelectorAll("[data-sq]").forEach((x) => x.classList.toggle("on", +x.dataset.sq === st));
+      $btn.disabled = !ok;
+      $btn.textContent = !q.ok ? "Multipla non valida" : max < 1 ? "Aspetta che si chiudano le giocate in corso" : ok ? `Gioca la multipla · ${st} ${st === 1 ? "coin" : "coins"}` : !(st >= 1) ? "Scrivi quanti coins" : `Massimo ${max} coins`;
+    };
+    $in.addEventListener("input", update);
+    $in.addEventListener("focus", () => $in.select());
+    update();
+    bg._q = q; bg._read = read; bg._max = max; bg._eff = eff;
+  };
+  draw();
+  bg.addEventListener("click", async (e) => {
+    if (e.target === bg) { bg.remove(); return rerender(); }
+    const rm = e.target.closest("[data-mrm]")?.dataset.mrm;
+    const sq = e.target.closest("[data-sq]")?.dataset.sq;
+    if (rm != null) { const legs = multiLegs(); legs.splice(+rm, 1); setMulti(legs); draw(); }
+    else if (sq) { stakeVal = String(Math.max(1, Math.min(bg._max, +sq))); draw(); }
+    else if (e.target.closest("[data-mclear]")) { setMulti([]); bg.remove(); rerender(); toast("Multipla svuotata"); }
+    else if (e.target.closest("[data-play]")) {
+      const q = bg._q, stake = bg._read();
+      if (!q.ok || !(stake >= 1 && stake <= bg._max)) return;
+      const btn = e.target.closest("[data-play]"); btn.disabled = true;
+      try {
+        const legs = q.legs.map(({ matchId, market, pick, odds }) => ({ matchId, market, pick, odds }));
+        await addBet({ pid: me, matchId: multiMatchId(legs), market: "multi", pick: String(legs.length), odds: q.odds, stake, legs, createdAt: Date.now() });
+        setMulti([]); bg.remove(); rerender();
+        toast(`Multipla giocata! Se escono tutte prendi ${fmtC(Math.round(stake * bg._eff * 100) / 100)} 67 coins`);
+      } catch (err) { btn.disabled = false; toast(err.message, "err"); }
     }
   });
   document.body.appendChild(bg);
@@ -769,6 +901,11 @@ function viewAdmin() {
     ${sortedMatches().map((m) => { const s = score(m), vs = votingState(m); return `<a class="list-row" href="#/admin/match/${m.id}">
       <span>${fmtDate(m.date)} · ${esc(m.teams[0].name)} ${s[0]}-${s[1]} ${esc(m.teams[1].name)}</span>
       <span class="muted small">${m.imported ? "storico" : `${vs.voted.size}/${vs.parts.length} voti${m.status === "closed" ? " · chiusa" : ""}`}</span></a>`; }).join("") || `<p class="muted">Nessuna partita.</p>`}
+    <h2>Backup</h2>
+    <div class="card">
+      <p class="small">Scarica tutti i dati in un file Excel: il primo foglio ha lo stesso formato dello storico (una riga per giocatore e partita), poi partite, giocatori, voti, scommesse e una copia completa del database per poterlo rimettere com'era.</p>
+      <button class="btn primary" id="backup-xlsx">⬇ Scarica backup Excel</button>
+    </div>
     <h2>Schermata iniziale</h2>
     <div class="card">
       <div class="segmented">${[["anim", "Animata"], ["static", "Statica"], ["off", "Nessuna"]].map(([k, l]) =>
@@ -935,6 +1072,7 @@ function render() {
   let html, kind = r[0] || "home";
   if (!r.length) html = viewHome();
   else if (r[0] === "matches") html = viewHome(true);
+  else if (r[0] === "month") html = viewMonths();
   else if (r[0] === "match" && r[2] === "who") html = viewWho(r[1]);
   else if (r[0] === "match" && r[2] === "vote") { html = viewVote(r[1], r[3]); kind = "vote"; }
   else if (r[0] === "match") html = viewMatch(r[1]);
@@ -973,6 +1111,7 @@ $app.addEventListener("click", async (e) => {
   if (el.dataset.rank) { rankBy = el.dataset.rank; return rerender(); }
   if (el.dataset.barrank) { barRankBy = el.dataset.barrank; return rerender(); }
   if (el.dataset.claimbar) return claimCard(el.dataset.claimbar, "#/bar");
+  if (el.hasAttribute("data-multiopen")) return openMultiSlip();
   if (el.dataset.pousel) { const [mid, pid] = el.dataset.pousel.split("|"); barSel[mid] = barSel[mid] === pid ? null : pid; return rerender(); }
   if (el.dataset.bet) {
     const [mid, market, pick] = el.dataset.bet.split("|");
@@ -991,6 +1130,7 @@ $app.addEventListener("click", async (e) => {
     return rerender();
   }
   if (el.id === "intro-preview") return runIntro(introMode() === "off" ? "anim" : introMode());
+  if (el.id === "backup-xlsx") { try { downloadBackup(); toast("Backup scaricato"); } catch (err) { console.error(err); toast("Backup non riuscito: " + err.message, "err"); } return; }
   if (el.id === "logout") { await logout(); toast("Sei uscito da admin"); return go("#/"); }
   if (el.id === "do-import") {
     el.disabled = true; el.textContent = "Importo…";
