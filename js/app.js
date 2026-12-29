@@ -65,8 +65,8 @@ function avatar(p, color = "#1d3b2c", size = "") {
     : `<span class="avatar ${size}" style="${style}">${esc(initials(dn(p)))}</span>`;
 }
 const dot = (c) => `<i class="dot" style="background:${c}"></i>`;
-/** Icona dei 67 coins. */
-const coin = (size = 18) => `<svg class="coin" width="${size}" height="${size}" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="cg67" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff4a8"/><stop offset=".45" stop-color="#f5c23a"/><stop offset="1" stop-color="#b9780f"/></linearGradient></defs><circle cx="16" cy="16" r="15" fill="url(#cg67)" stroke="#8a5a06" stroke-width="1.2"/><circle cx="16" cy="16" r="11.6" fill="none" stroke="#fff6c2" stroke-opacity=".75" stroke-width="1.1" stroke-dasharray="2.2 1.6"/><text x="16" y="21.2" text-anchor="middle" font-family="'Barlow Condensed',Inter,sans-serif" font-weight="900" font-size="14.5" fill="#6b4300">67</text></svg>`;
+/** Icona degli Erroz dollars. */
+const coin = (size = 18) => `<span class="coin" style="font-size:${size}px" aria-hidden="true">💵</span>`;
 const fmtC = (n) => (Number.isInteger(n) ? String(n) : (Math.round(n * 100) / 100).toFixed(2).replace(".", ","));
 
 async function resizeImage(file, max = 320) {
@@ -585,8 +585,8 @@ function barHeader(sub) {
   const tab = (h, l, k) => `<a href="#/bar${h}" class="seg ${sub === k ? "on" : ""}">${l}</a>`;
   return `<section class="sisal">
       <div class="sisal-sign">NEW SISAL BAR</div>
-      <div class="sisal-sub">Scommesse sul calcetto, solo per ridere: si gioca in 67 coins</div>
-      ${w ? `<div class="wallet">${coin(30)}<div><b>${fmtC(w.balance)}</b><small>67 coins${w.pending ? ` · ${fmtC(w.pending)} in gioco` : ""}</small></div></div>` : ""}
+      <div class="sisal-sub">Scommesse sul calcetto, solo per ridere: si gioca in Erroz dollars 💵</div>
+      ${w ? `<div class="wallet">${coin(30)}<div><b>${fmtC(w.balance)}</b><small>dollars${w.pending ? ` · ${fmtC(w.pending)} in gioco` : ""}</small></div></div>` : ""}
     </section>
     ${db.betsError ? `<div class="note-ok">Per giocare l'admin deve pubblicare le nuove regole del database (vedi README).</div>` : ""}
     <div class="segmented">${tab("", "Quote", "odds")}${tab("/mine", "Le mie giocate", "mine")}${tab("/ranking", "Classifica", "ranking")}</div>`;
@@ -664,7 +664,7 @@ function viewBar() {
     ${live.map((m) => `<div class="note-ok">⚽ ${esc(m.teams[0].name)} – ${esc(m.teams[1].name)} è in corso: scommesse chiuse.</div>`).join("")}
     ${ups.map(betCard).join("") || `<div class="empty">Nessuna partita in programma.<br><small>Quando l'admin inserisce la prossima con le squadre, qui escono le quote.</small></div>`}
     ${playerById(me) ? multiBar() : ""}
-    <p class="muted small">Le quote si calcolano da sole dallo storico: gol e vittorie di ogni giocatore e quanti gol si fanno di solito nelle nostre partite. Si gioca fino al fischio d'inizio, minimo 1 coin. Chi gioca la partita vince la metà. Le vincite arrivano appena escono le pagelle (o l'admin chiude la partita).</p>
+    <p class="muted small">Le quote si calcolano da sole dallo storico: gol e vittorie di ogni giocatore e quanti gol si fanno di solito nelle nostre partite. Si gioca fino al fischio d'inizio, minimo 1 dollar. Chi gioca la partita vince la metà. Le vincite arrivano appena escono le pagelle (o l'admin chiude la partita).</p>
   `, "bar");
 }
 const OUT = { pending: "In gioco", won: "Vinta", lost: "Persa", void: "Rimborsata" };
@@ -688,7 +688,7 @@ function viewBarMine() {
         <div><b>${esc(pickLabel(m, b.market, b.pick))}</b>${b.market === "multi" ? multiLegsList(b) : `<small>${m ? `${esc(m.teams[0].name)} – ${esc(m.teams[1].name)} · ${fmtDate(m.date)}` : "Partita eliminata"}</small>`}</div>
         <div class="r"><span class="tag ${b.outcome}">${b.half ? "½ " : ""}${OUT[b.outcome]}</span><small>${b.stake} × ${fmt(b.effOdds, 2)}${b.outcome === "won" ? ` = <b>${fmtC(b.gross)}</b>` : b.outcome === "pending" ? ` → ${fmtC(b.gross)}` : ""}</small></div>
       </div>`; }).join("") || `<div class="empty">Nessuna giocata. Vai su <a href="#/bar">Quote</a> e tenta la fortuna.</div>`}</div>
-    <p class="muted small">Si parte con ${fmtC(w.start)} 67 coins. Si può giocare anche sotto zero, fino a ${FLOOR}; se le giocate perse ti portano lì si riparte da ${RESET}.${w.resets ? ` Ti è già successo ${w.resets === 1 ? "una volta" : w.resets + " volte"}.` : ""} ½ = giocata su una partita in cui giochi: vincita dimezzata.</p>
+    <p class="muted small">Si parte con ${fmtC(w.start)} dollars. Si può giocare anche sotto zero, fino a ${FLOOR}; se le giocate perse ti portano lì si riparte da ${RESET}.${w.resets ? ` Ti è già successo ${w.resets === 1 ? "una volta" : w.resets + " volte"}.` : ""} ½ = giocata su una partita in cui giochi: vincita dimezzata.</p>
   `, "bar");
 }
 let barRankBy = "balance";
@@ -715,7 +715,7 @@ function viewBarRanking() {
         <span><b class="mainv coinv">${R.show(r.w)}</b></span><span>${r.w.count}</span><span>${r.w.nWon}</span><span>${fmtC(r.w.won)}</span><span>${fmtC(r.w.lost)}</span></a>`).join("")}
     </div>
     ${rows.length ? "" : `<div class="empty">Ancora nessuno ha giocato.</div>`}
-    <p class="muted small">G = giocate, ✓ = giocate prese. Vinti = guadagno netto delle giocate vinte. Persi = coins delle giocate perse. ${R.need ? "Solo chi ha almeno 3 giocate concluse." : ""}</p>
+    <p class="muted small">G = giocate, ✓ = giocate prese. Vinti = guadagno netto delle giocate vinte. Persi = dollars delle giocate perse. ${R.need ? "Solo chi ha almeno 3 giocate concluse." : ""}</p>
   `, "bar");
 }
 function openBetSlip(m, market, pick) {
@@ -733,7 +733,7 @@ function openBetSlip(m, market, pick) {
       <div class="grab"></div>
       <div class="slip-head"><small>${esc(m.teams[0].name)} – ${esc(m.teams[1].name)} · ${fmtDate(m.date)} ${esc(m.time)}</small><b>${esc(pickLabel(m, market, pick))}</b></div>
       <div class="slip-odds">Quota ${half ? `<s>${fmt(odds, 2)}</s> <b>${fmt(eff, 2)}</b><small class="half-why">½ giochi questa partita: vincita dimezzata</small>` : `<b>${fmt(odds, 2)}</b>`}</div>
-      <label class="stake">${coin(34)}<input id="stake" type="number" inputmode="numeric" pattern="[0-9]*" min="1" max="${max}" step="1" value="1" aria-label="Coins da giocare"></label>
+      <label class="stake">${coin(34)}<input id="stake" type="number" inputmode="numeric" pattern="[0-9]*" min="1" max="${max}" step="1" value="1" aria-label="Dollars da giocare"></label>
       <div class="quick">${[1, 5, 10, 20, 50].map((q) => `<button class="btn ghost" data-sq="${q}">${q}</button>`).join("")}</div>
       <div class="slip-win">Vincita possibile <b>${coin(18)} <span id="slip-win"></span></b></div>
       <div class="muted small center" id="slip-bal"></div>
@@ -745,10 +745,10 @@ function openBetSlip(m, market, pick) {
   const update = () => {
     const st = read(), ok = st >= 1 && st <= max;
     bg.querySelector("#slip-win").textContent = fmtC(ok ? Math.round(st * eff * 100) / 100 : 0);
-    bg.querySelector("#slip-bal").textContent = `Saldo: ${fmtC(w0.balance)} 67 coins${ok ? ` · dopo la giocata: ${fmtC(Math.round((w0.balance - st) * 100) / 100)}` : ""}`;
+    bg.querySelector("#slip-bal").textContent = `Saldo: ${fmtC(w0.balance)} dollars${ok ? ` · dopo la giocata: ${fmtC(Math.round((w0.balance - st) * 100) / 100)}` : ""}`;
     bg.querySelectorAll("[data-sq]").forEach((x) => x.classList.toggle("on", +x.dataset.sq === st));
     $btn.disabled = !ok;
-    $btn.textContent = ok ? `Gioca ${st} ${st === 1 ? "coin" : "coins"}` : !(st >= 1) ? "Scrivi quanti coins" : `Massimo ${max} coins`;
+    $btn.textContent = ok ? `Gioca ${st} ${st === 1 ? "dollar" : "dollars"}` : !(st >= 1) ? "Scrivi quanti dollars" : `Massimo ${max} dollars`;
   };
   $in.addEventListener("input", update);
   $in.addEventListener("focus", () => $in.select());
@@ -760,11 +760,11 @@ function openBetSlip(m, market, pick) {
     else if (e.target.closest("[data-addmulti]")) { addToMulti({ matchId: m.id, market, pick }); bg.remove(); rerender(); }
     else if (e.target.closest("[data-play]")) {
       const stake = read();
-      if (!(stake >= 1 && stake <= max)) return toast(`Puoi giocare da 1 a ${max} coins`, "err");
+      if (!(stake >= 1 && stake <= max)) return toast(`Puoi giocare da 1 a ${max} dollars`, "err");
       $btn.disabled = true;
       try {
         await addBet({ pid: me, matchId: m.id, market, pick, odds, stake, createdAt: Date.now() });
-        bg.remove(); toast(`Giocata! Se vinci prendi ${fmtC(Math.round(stake * eff * 100) / 100)} 67 coins`);
+        bg.remove(); toast(`Giocata! Se vinci prendi ${fmtC(Math.round(stake * eff * 100) / 100)} dollars`);
       } catch (err) { $btn.disabled = false; toast(err.message, "err"); }
     }
   });
@@ -793,7 +793,7 @@ function openMultiSlip() {
       ${q.ok ? `<div class="slip-odds">Quota multipla ${involved ? `<s>${fmt(q.odds, 2)}</s> <b>${fmt(eff, 2)}</b><small class="half-why">½ giochi una di queste partite: vincita dimezzata</small>` : `<b>${fmt(q.odds, 2)}</b>`}
         ${q.linked ? `<small class="half-why muted">Giocate della stessa partita legate tra loro: quota corretta</small>` : ""}</div>`
         : `<div class="slip-odds warn">${esc(q.reason)}</div>`}
-      <label class="stake">${coin(34)}<input id="stake" type="number" inputmode="numeric" pattern="[0-9]*" min="1" max="${max}" step="1" value="${esc(stakeVal)}" aria-label="Coins da giocare"></label>
+      <label class="stake">${coin(34)}<input id="stake" type="number" inputmode="numeric" pattern="[0-9]*" min="1" max="${max}" step="1" value="${esc(stakeVal)}" aria-label="Dollars da giocare"></label>
       <div class="quick">${[1, 5, 10, 20, 50].map((x) => `<button class="btn ghost" data-sq="${x}">${x}</button>`).join("")}</div>
       <div class="slip-win">Vincita possibile <b>${coin(18)} <span id="slip-win"></span></b></div>
       <div class="muted small center" id="slip-bal"></div>
@@ -806,10 +806,10 @@ function openMultiSlip() {
       stakeVal = $in.value;
       const st = read(), ok = q.ok && st >= 1 && st <= max;
       bg.querySelector("#slip-win").textContent = fmtC(ok ? Math.round(st * eff * 100) / 100 : 0);
-      bg.querySelector("#slip-bal").textContent = `Saldo: ${fmtC(w0.balance)} 67 coins${ok ? ` · dopo la giocata: ${fmtC(Math.round((w0.balance - st) * 100) / 100)}` : ""}`;
+      bg.querySelector("#slip-bal").textContent = `Saldo: ${fmtC(w0.balance)} dollars${ok ? ` · dopo la giocata: ${fmtC(Math.round((w0.balance - st) * 100) / 100)}` : ""}`;
       bg.querySelectorAll("[data-sq]").forEach((x) => x.classList.toggle("on", +x.dataset.sq === st));
       $btn.disabled = !ok;
-      $btn.textContent = !q.ok ? "Multipla non valida" : max < 1 ? "Aspetta che si chiudano le giocate in corso" : ok ? `Gioca la multipla · ${st} ${st === 1 ? "coin" : "coins"}` : !(st >= 1) ? "Scrivi quanti coins" : `Massimo ${max} coins`;
+      $btn.textContent = !q.ok ? "Multipla non valida" : max < 1 ? "Aspetta che si chiudano le giocate in corso" : ok ? `Gioca la multipla · ${st} ${st === 1 ? "dollar" : "dollars"}` : !(st >= 1) ? "Scrivi quanti dollars" : `Massimo ${max} dollars`;
     };
     $in.addEventListener("input", update);
     $in.addEventListener("focus", () => $in.select());
@@ -832,7 +832,7 @@ function openMultiSlip() {
         const legs = q.legs.map(({ matchId, market, pick, odds }) => ({ matchId, market, pick, odds }));
         await addBet({ pid: me, matchId: multiMatchId(legs), market: "multi", pick: String(legs.length), odds: q.odds, stake, legs, createdAt: Date.now() });
         setMulti([]); bg.remove(); rerender();
-        toast(`Multipla giocata! Se escono tutte prendi ${fmtC(Math.round(stake * bg._eff * 100) / 100)} 67 coins`);
+        toast(`Multipla giocata! Se escono tutte prendi ${fmtC(Math.round(stake * bg._eff * 100) / 100)} dollars`);
       } catch (err) { btn.disabled = false; toast(err.message, "err"); }
     }
   });
@@ -1053,7 +1053,7 @@ function viewPlayerEdit(id, self = false) {
       <label>Descrizione<textarea data-p="bio" rows="3" maxlength="300" placeholder="es. Non passa mai la palla">${esc(p.bio)}</textarea></label>
     </div>
     ${exists && !self ? `<div class="form card"><b>New Sisal Bar</b>
-      <label>67 coins di partenza<input type="number" min="0" max="100000" id="coins-start" value="${startCoins(id)}"></label></div>` : ""}
+      <label>Erroz dollars di partenza<input type="number" min="0" max="100000" id="coins-start" value="${startCoins(id)}"></label></div>` : ""}
     ${exists && !self ? `<div class="form card"><b>Dispositivo</b>
       <p class="small">${isClaimed(id) ? "🔒 Legato a un dispositivo. Sbloccalo se ha cambiato telefono o ha scelto il nome sbagliato." : "Nessun dispositivo legato: alla prossima votazione potrà scegliere il suo nome."}</p>
       ${isClaimed(id) ? `<button type="button" class="btn ghost danger small" id="release">Sblocca dispositivo</button>` : ""}</div>` : ""}
@@ -1208,7 +1208,7 @@ $app.addEventListener("click", async (e) => {
       const cs = document.getElementById("coins-start");
       if (cs && cs.value !== "" && +cs.value !== startCoins(p.id)) {
         try { await saveSettings({ coinsStart: { ...(db.settings.app?.coinsStart || {}), [p.id]: Math.max(0, Math.round(+cs.value)) } }); }
-        catch (err) { toast("Coins non salvati: " + err.message, "err"); }
+        catch (err) { toast("Dollars non salvati: " + err.message, "err"); }
       }
       try { await savePlayer(p); toast("Giocatore salvato"); pDraft = null; go(`#/player/${p.id}`); }
       catch (err) { toast("Errore: " + err.message, "err"); }

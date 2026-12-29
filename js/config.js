@@ -41,7 +41,7 @@ export const CONFIG = {
   // Credenziali admin della sola MODALITÀ DEMO (ignorate con Firebase)
   demoAdmin: { username: "admin", password: "calcetto" },
 
-  // New Sisal Bar: 67 coins di partenza per ognuno (eccezioni per id giocatore)
+  // New Sisal Bar: Erroz dollars di partenza per ognuno (eccezioni per id giocatore)
   coins: {
     start: 100,
     special: { mxafa7rphhq8gn: 500 }, // Caccinho

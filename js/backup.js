@@ -43,7 +43,7 @@ function matchesSheet() {
 }
 
 function playersSheet() {
-  const rows = [["ID", "Nome", "Soprannome", "Ruolo", "Numero", "Piede", "Presenze", "Gol", "Autogol", "Vittorie", "Pareggi", "Sconfitte", "Media voto", "MVP", "Telefono legato", "67 coins"]];
+  const rows = [["ID", "Nome", "Soprannome", "Ruolo", "Numero", "Piede", "Presenze", "Gol", "Autogol", "Vittorie", "Pareggi", "Sconfitte", "Media voto", "MVP", "Telefono legato", "Erroz dollars"]];
   for (const p of [...db.players].sort((a, b) => dn(a).localeCompare(dn(b)))) {
     const s = playerStats(p.id);
     rows.push([p.id, p.name || "", p.nickname || "", p.role || "", p.number || "", p.foot || "", s.played, s.goals, s.ownGoals,

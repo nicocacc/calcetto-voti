@@ -34,14 +34,14 @@ Compare l'icona col logo del club e il nome **New Magic App**, e si apre a tutto
 - **Classifiche automatiche** (scheda Classifica): media voto, vittorie, % vittorie (minimo 3 presenze), sconfitte, pareggi, serie di vittorie di fila (la più lunga e quella in corso), gol, MVP, presenze e autogol. Si aggiornano da sole dopo ogni partita; a pari merito stessa posizione.
 - Lo **storico dall'Excel** (partite da settembre a novembre 2026) si importa con un pulsante dall'area admin.
 - **Partite in programma:** l'admin può inserire la partita **prima di giocarla**, con data, ora (di Roma) e durata. Fino al fischio d'inizio in home compare come **Prossima partita**; le **votazioni si aprono da sole a fine partita** (inizio + durata, 60 minuti di base). Resta tutta modificabile dall'admin, prima e dopo.
-- **New Sisal Bar** 🎰: il simulatore di scommesse sulle partite in programma, in **67 coins** (vedi sotto).
+- **New Sisal Bar** 🎰: il simulatore di scommesse sulle partite in programma, in **Erroz dollars** 💵 (vedi sotto).
 
 ## New Sisal Bar
 
 - Ci si arriva dal tasto **VAI AL NEW SISAL BAR** nell'intro o dalla scheda **Sisal Bar** in basso.
 - Si gioca col **proprio giocatore**: lo stesso telefono legato per votare. Chi non l'ha ancora fatto sceglie il nome in **Chi sei?**.
-- Ognuno parte con **100 67 coins**, **Caccinho 500**. La puntata minima è **1 coin**. L'admin può cambiare i coins di partenza di chiunque da **Admin → giocatore → New Sisal Bar**.
-- **Quanto giocare:** scrivi i coins a mano nella schedina (o tocca 1, 5, 10, 20, 50). Una giocata va da 1 a 1000 coins.
+- Ognuno parte con **100 dollars**, **Caccinho 500**. La puntata minima è **1 dollar**. L'admin può cambiare i dollars di partenza di chiunque da **Admin → giocatore → New Sisal Bar**.
+- **Quanto giocare:** scrivi i dollars a mano nella schedina (o tocca 1, 5, 10, 20, 50). Una giocata va da 1 a 1000 dollars.
 - **Si può andare sotto zero** e continuare a giocare per risalire, fino a **−999**. Se le giocate perse ti portano a −999 si riparte da **−100**. Il ripescaggio scatta solo quando le giocate sono pagate, quindi le puntate ancora in corso restano dovute: chi è a −999 con giocate aperte aspetta che si chiudano.
 - **Quote automatiche** appena la partita ha le squadre, ricalcolate ogni volta dallo storico: gol a partita e percentuale di vittorie di ogni giocatore, più quanto variano i gol totali nelle nostre partite (le partite da tanti gol sono tante per tutte e due le squadre):
   - **1 / X / 2**: vince la squadra A, pareggio, vince la squadra B
@@ -55,7 +55,7 @@ Compare l'icona col logo del club e il nome **New Magic App**, e si apre a tutto
 - **Le vincite arrivano da sole appena escono le pagelle**: quando hanno votato tutti o l'admin chiude la votazione. Se serve pagare prima, l'admin spunta **Paga subito le scommesse** nella modifica partita. Una giocata su un giocatore che poi non è in squadra viene rimborsata, e anche le giocate su una partita cancellata.
 - **Multiple:** nella schedina tocca **＋ Aggiungi alla multipla**; in basso compare la barra della multipla con la quota totale. Da 2 a 10 giocate, anche della stessa partita (in una "casella" ne va una sola: per esempio un solo esito, una sola linea di over/under, una sola linea per giocatore). La quota è il prodotto delle quote; se le giocate sono della stessa partita si corregge perché sono legate tra loro (es. "vince Bianchi" e "over 14,5"), e quelle che non possono uscire insieme non si possono giocare. Vince se escono tutte; una giocata rimborsata esce dal conto. Si chiude al fischio d'inizio della prima partita.
 - **Classifica del bar:** saldo, più vinto, più perso, più giocate, % di giocate prese (minimo 3) e colpo grosso.
-- I coins sono finti: niente soldi veri, è solo per ridere.
+- I dollars sono finti: niente soldi veri, è solo per ridere.
 
 Il sito è fatto solo di file statici (HTML, CSS e JavaScript), senza installare nulla e senza build: va bene per **GitHub Pages**.
 
@@ -189,7 +189,7 @@ Se manca un giocatore puoi aggiungerlo al volo dalla stessa schermata. Foto, ruo
 | `adminEmailDomain` | Dominio aggiunto allo username admin (`admin` → `admin@calcetto.app`) |
 | `demoAdmin` | Username e password della sola modalità demo |
 | `recentMatches` | Quante partite mostrare in home (5) |
-| `coins.start` | 67 coins di partenza per tutti al New Sisal Bar (100) |
+| `coins.start` | Erroz dollars di partenza per tutti al New Sisal Bar (100) |
 | `coins.special` | Eccezioni per giocatore (Caccinho 500). Si possono cambiare anche da Admin → giocatore |
 | `vote` | Voto minimo, massimo e passo (1, 10, 0.5) |
 | `pirla.lowVote` / `highVote` | Voti sotto/sopra cui scatta l'alert (3 e 10) |
@@ -220,7 +220,7 @@ js/config.js       ⚙️ impostazioni (l'unico file da toccare)
 js/store.js        salvataggio dati (Firebase oppure demo locale)
 js/stats.js        calcoli: medie, risultati, schede, controllo "pirla"
 js/time.js         orari in fuso di Roma: prima, durante e dopo la partita
-js/bets.js         New Sisal Bar: quote, multiple, esiti delle giocate, saldi in 67 coins
+js/bets.js         New Sisal Bar: quote, multiple, esiti delle giocate, saldi in Erroz dollars
 js/backup.js       backup Excel per l'admin
 js/xlsx.js         scrive i file Excel (senza librerie)
 data/storico.json  partite passate dall'Excel, da importare dall'area admin

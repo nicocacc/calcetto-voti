@@ -1,4 +1,4 @@
-// New Sisal Bar: quote, scommesse e portafogli in 67 coins (crediti finti, solo per ridere).
+// New Sisal Bar: quote, scommesse e portafogli in Erroz dollars (crediti finti, solo per ridere).
 //
 // Modello delle quote, ricalcolato a ogni partita dallo storico:
 //  - gol attesi di ogni giocatore = gol a partita (con un piccolo "prior" verso la media
